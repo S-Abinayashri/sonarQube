@@ -34,7 +34,8 @@ public class HashingAssignment implements AssignmentEndpoint {
     String md5Hash = (String) request.getSession().getAttribute("md5Hash");
     if (md5Hash == null) {
 
-      String secret = SECRETS[new Random().nextInt(SECRETS.length)];
+Random random = new Random();
+      String secret = SECRETS[random.nextInt(SECRETS.length)];
 
       MessageDigest md = MessageDigest.getInstance("MD5");
       md.update(secret.getBytes());
@@ -51,7 +52,7 @@ public class HashingAssignment implements AssignmentEndpoint {
   public String getSha256(HttpServletRequest request) throws NoSuchAlgorithmException {
 
     String sha256 = (String) request.getSession().getAttribute("sha256");
-    if (sha256 == null) {
+String secret = SECRETS[new SecureRandom().nextInt(SECRETS.length)];
       String secret = SECRETS[new Random().nextInt(SECRETS.length)];
       sha256 = getHash(secret, "SHA-256");
       request.getSession().setAttribute("sha256Hash", sha256);

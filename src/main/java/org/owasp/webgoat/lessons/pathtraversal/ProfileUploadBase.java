@@ -49,7 +49,7 @@ public class ProfileUploadBase implements AssignmentEndpoint {
 
     try {
       var uploadedFile = new File(uploadDirectory, fullName);
-      uploadedFile.createNewFile();
+boolean fileCreated = uploadedFile.createNewFile();
       FileCopyUtils.copy(file.getBytes(), uploadedFile);
 
       if (attemptWasMade(uploadDirectory, uploadedFile)) {

@@ -1,0 +1,34 @@
+{
+  "sonarqube": {
+    "host": "http://localhost:9001",
+    "project_key": "Webgoat",
+    "username": "admin",
+    "password": "Abinaya@2003"
+  },
+  "ollama": {
+    "model": "qwen2.5-coder:7b-instruct",
+    "timeout": 120
+  },
+  "git": {
+    "repo_path": "/Volumes/haireach/WebGoat",
+    "auto_commit": false,
+    "commit_message_template": "Fix SonarQube {rule_id}: {message}"
+  },
+  "processing": {
+    "bug_types": ["BUG"],
+    "severities": ["BLOCKER", "CRITICAL", "MAJOR", "MINOR"],
+    "max_issues": 35,
+    "parallel_processing": false,
+    "delay_between_requests": 3
+  },
+  "output": {
+    "patch_directory": "sonar_patches",
+    "log_file": "sonar_fix_log.json",
+    "verbose": true
+  },
+  "prompts": {
+    "system_prompt": "You are an expert Java developer fixing SonarQube issues. Return ONLY a valid unified git diff with no explanations or markdown.",
+    "context_lines_before": 15,
+    "context_lines_after": 10
+  }
+}

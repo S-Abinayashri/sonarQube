@@ -1,0 +1,1292 @@
+[
+  {
+    "key": "AZvcoql4EbSzyy1FvEdI",
+    "rule": "java:S2175",
+    "severity": "MAJOR",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/xxe/CommentsCache.java",
+    "project": "Webgoat",
+    "line": 91,
+    "hash": "19a160a3758c88e0d84f9c0741876bec",
+    "textRange": {
+      "startLine": 91,
+      "endLine": 91,
+      "startOffset": 34,
+      "endOffset": 46
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "A \"Map<WebGoatUser, Comments>\" cannot contain a \"String\" in a \"WebGoatUser\" type.",
+    "effort": "15min",
+    "debt": "15min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert"
+    ],
+    "creationDate": "2024-10-26T08:54:21+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.xxe;\n\nimport jakarta.xml.bind.JAXBContext;\nimport jakarta.xml.bind.JAXBException;\nimport java.io.StringReader;\nimport java.time.LocalDateTime;\nimport java.time.format.DateTimeFormatter;\nimport java.util.ArrayList;\nimport java.util.Comparator;\nimport java.util.HashMap;\nimport java.util.Map;\nimport javax.xml.XMLConstants;\nimport javax.xml.stream.XMLInputFactory;\nimport javax.xml.stream.XMLStreamException;\nimport org.owasp.webgoat.container.users.WebGoatUser;\nimport org.springframework.context.annotation.Scope;\nimport org.springframework.stereotype.Component;\n\n@Component\n@Scope(\"singleton\")\npublic class CommentsCache {\n\n  static class Comments extends ArrayList<Comment> {\n    void sort() {\n      sort(Comparator.comparing(Comment::getDateTime).reversed());\n    }\n  }\n\n  private static final Comments comments = new Comments();\n  private static final Map<WebGoatUser, Comments> userComments = new HashMap<>();\n  private static final DateTimeFormatter fmt = DateTimeFormatter.ofPattern(\"yyyy-MM-dd, HH:mm:ss\");\n\n  public CommentsCache() {\n    initDefaultComments();\n  }\n\n  void initDefaultComments() {\n    comments.add(new Comment(\"webgoat\", LocalDateTime.now().format(fmt), \"Silly cat....\"));\n    comments.add(\n        new Comment(\n            \"guest\",\n            LocalDateTime.now().format(fmt),\n            \"I think I will use this picture in one of my projects.\"));\n    comments.add(new Comment(\"guest\", LocalDateTime.now().format(fmt), \"Lol!! :-).\"));\n  }\n\n  protected Comments getComments(WebGoatUser user) {\n    Comments allComments = new Comments();\n    Comments commentsByUser = userComments.get(user);\n    if (commentsByUser != null) {\n      allComments.addAll(commentsByUser);\n    }\n    allComments.addAll(comments);\n    allComments.sort();\n    return allComments;\n  }\n\n  /**\n   * Notice this parse method is not a \"trick\" to get the XXE working, we need to catch some of the\n   * exception which might happen during when users post message (we want to give feedback track\n   * progress etc). In real life the XmlMapper bean defined above will be used automatically and the\n   * Comment class can be directly used in the controller method (instead of a String)\n   */\n  protected Comment parseXml(String xml, boolean securityEnabled)\n      throws XMLStreamException, JAXBException {\n    var jc = JAXBContext.newInstance(Comment.class);\n    var xif = XMLInputFactory.newInstance();\n\n    // TODO fix me disabled for now.\n    if (securityEnabled) {\n      xif.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, \"\"); // Compliant\n      xif.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, \"\"); // compliant\n    }\n\n    var xsr = xif.createXMLStreamReader(new StringReader(xml));\n\n    var unmarshaller = jc.createUnmarshaller();\n    return (Comment) unmarshaller.unmarshal(xsr);\n  }\n\n  public void addComment(Comment comment, WebGoatUser user, boolean visibleForAllUsers) {\n    comment.setDateTime(LocalDateTime.now().format(fmt));\n    comment.setUser(user.getUsername());\n    if (visibleForAllUsers) {\n      comments.add(comment);\n    } else {\n      var comments = userComments.getOrDefault(user.getUsername(), new Comments());\n      comments.add(comment);\n      userComments.put(user, comments);\n    }\n  }\n\n  public void reset(WebGoatUser user) {\n    comments.clear();\n    userComments.remove(user);\n    initDefaultComments();\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqkqEbSzyy1FvEbt",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson9.java",
+    "project": "Webgoat",
+    "line": 93,
+    "hash": "19055d29ee8e473a082245d08086501c",
+    "textRange": {
+      "startLine": 93,
+      "endLine": 93,
+      "startOffset": 26,
+      "endOffset": 93
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "46624375+francoiscapon@users.noreply.github.com",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2024-06-01T08:50:38+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2018 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.introduction;\n\nimport static org.hsqldb.jdbc.JDBCResultSet.CONCUR_UPDATABLE;\nimport static org.hsqldb.jdbc.JDBCResultSet.TYPE_SCROLL_SENSITIVE;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.sql.Connection;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlStringInjectionHint.9.1\",\n      \"SqlStringInjectionHint.9.2\",\n      \"SqlStringInjectionHint.9.3\",\n      \"SqlStringInjectionHint.9.4\",\n      \"SqlStringInjectionHint.9.5\"\n    })\npublic class SqlInjectionLesson9 implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson9(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjection/attack9\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String name, @RequestParam String auth_tan) {\n    return injectableQueryIntegrity(name, auth_tan);\n  }\n\n  protected AttackResult injectableQueryIntegrity(String name, String auth_tan) {\n    StringBuilder output = new StringBuilder();\n    String queryInjection =\n        \"SELECT * FROM employees WHERE last_name = '\"\n            + name\n            + \"' AND auth_tan = '\"\n            + auth_tan\n            + \"'\";\n    try (Connection connection = dataSource.getConnection()) {\n      // V2019_09_26_7__employees.sql\n      int oldMaxSalary = this.getMaxSalary(connection);\n      int oldSumSalariesOfOtherEmployees = this.getSumSalariesOfOtherEmployees(connection);\n      // begin transaction\n      connection.setAutoCommit(false);\n      // do injectable query\n      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n      SqlInjectionLesson8.log(connection, queryInjection);\n      statement.execute(queryInjection);\n      // check new sum of salaries other employees and new salaries of John\n      int newJohnSalary = this.getJohnSalary(connection);\n      int newSumSalariesOfOtherEmployees = this.getSumSalariesOfOtherEmployees(connection);\n      if (newJohnSalary > oldMaxSalary\n          && newSumSalariesOfOtherEmployees == oldSumSalariesOfOtherEmployees) {\n        // success commit\n        connection.commit(); // need execute not executeQuery\n        connection.setAutoCommit(true);\n        output.append(\n            SqlInjectionLesson8.generateTable(this.getEmployeesDataOrderBySalaryDesc(connection)));\n        return success(this).feedback(\"sql-injection.9.success\").output(output.toString()).build();\n      }\n      // failed roolback\n      connection.rollback();\n      return failed(this)\n          .feedback(\"sql-injection.9.one\")\n          .output(\n              SqlInjectionLesson8.generateTable(this.getEmployeesDataOrderBySalaryDesc(connection)))\n          .build();\n    } catch (SQLException e) {\n      return failed(this)\n          .output(\"<br><span class='feedback-negative'>\" + e.getMessage() + \"</span>\")\n          .build();\n    }\n  }\n\n  private int getSqlInt(Connection connection, String query) throws SQLException {\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n    ResultSet results = statement.executeQuery(query);\n    results.first();\n    return results.getInt(1);\n  }\n\n  private int getMaxSalary(Connection connection) throws SQLException {\n    String query = \"SELECT max(salary) FROM employees\";\n    return this.getSqlInt(connection, query);\n  }\n\n  private int getSumSalariesOfOtherEmployees(Connection connection) throws SQLException {\n    String query = \"SELECT sum(salary) FROM employees WHERE auth_tan != '3SL99A'\";\n    return this.getSqlInt(connection, query);\n  }\n\n  private int getJohnSalary(Connection connection) throws SQLException {\n    String query = \"SELECT salary FROM employees WHERE auth_tan = '3SL99A'\";\n    return this.getSqlInt(connection, query);\n  }\n\n  private ResultSet getEmployeesDataOrderBySalaryDesc(Connection connection) throws SQLException {\n    String query = \"SELECT * FROM employees ORDER BY salary DESC\";\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n    return statement.executeQuery(query);\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqkqEbSzyy1FvEbr",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson9.java",
+    "project": "Webgoat",
+    "line": 116,
+    "hash": "19055d29ee8e473a082245d08086501c",
+    "textRange": {
+      "startLine": 116,
+      "endLine": 116,
+      "startOffset": 26,
+      "endOffset": 93
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "46624375+francoiscapon@users.noreply.github.com",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2024-06-01T08:50:38+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2018 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.introduction;\n\nimport static org.hsqldb.jdbc.JDBCResultSet.CONCUR_UPDATABLE;\nimport static org.hsqldb.jdbc.JDBCResultSet.TYPE_SCROLL_SENSITIVE;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.sql.Connection;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlStringInjectionHint.9.1\",\n      \"SqlStringInjectionHint.9.2\",\n      \"SqlStringInjectionHint.9.3\",\n      \"SqlStringInjectionHint.9.4\",\n      \"SqlStringInjectionHint.9.5\"\n    })\npublic class SqlInjectionLesson9 implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson9(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjection/attack9\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String name, @RequestParam String auth_tan) {\n    return injectableQueryIntegrity(name, auth_tan);\n  }\n\n  protected AttackResult injectableQueryIntegrity(String name, String auth_tan) {\n    StringBuilder output = new StringBuilder();\n    String queryInjection =\n        \"SELECT * FROM employees WHERE last_name = '\"\n            + name\n            + \"' AND auth_tan = '\"\n            + auth_tan\n            + \"'\";\n    try (Connection connection = dataSource.getConnection()) {\n      // V2019_09_26_7__employees.sql\n      int oldMaxSalary = this.getMaxSalary(connection);\n      int oldSumSalariesOfOtherEmployees = this.getSumSalariesOfOtherEmployees(connection);\n      // begin transaction\n      connection.setAutoCommit(false);\n      // do injectable query\n      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n      SqlInjectionLesson8.log(connection, queryInjection);\n      statement.execute(queryInjection);\n      // check new sum of salaries other employees and new salaries of John\n      int newJohnSalary = this.getJohnSalary(connection);\n      int newSumSalariesOfOtherEmployees = this.getSumSalariesOfOtherEmployees(connection);\n      if (newJohnSalary > oldMaxSalary\n          && newSumSalariesOfOtherEmployees == oldSumSalariesOfOtherEmployees) {\n        // success commit\n        connection.commit(); // need execute not executeQuery\n        connection.setAutoCommit(true);\n        output.append(\n            SqlInjectionLesson8.generateTable(this.getEmployeesDataOrderBySalaryDesc(connection)));\n        return success(this).feedback(\"sql-injection.9.success\").output(output.toString()).build();\n      }\n      // failed roolback\n      connection.rollback();\n      return failed(this)\n          .feedback(\"sql-injection.9.one\")\n          .output(\n              SqlInjectionLesson8.generateTable(this.getEmployeesDataOrderBySalaryDesc(connection)))\n          .build();\n    } catch (SQLException e) {\n      return failed(this)\n          .output(\"<br><span class='feedback-negative'>\" + e.getMessage() + \"</span>\")\n          .build();\n    }\n  }\n\n  private int getSqlInt(Connection connection, String query) throws SQLException {\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n    ResultSet results = statement.executeQuery(query);\n    results.first();\n    return results.getInt(1);\n  }\n\n  private int getMaxSalary(Connection connection) throws SQLException {\n    String query = \"SELECT max(salary) FROM employees\";\n    return this.getSqlInt(connection, query);\n  }\n\n  private int getSumSalariesOfOtherEmployees(Connection connection) throws SQLException {\n    String query = \"SELECT sum(salary) FROM employees WHERE auth_tan != '3SL99A'\";\n    return this.getSqlInt(connection, query);\n  }\n\n  private int getJohnSalary(Connection connection) throws SQLException {\n    String query = \"SELECT salary FROM employees WHERE auth_tan = '3SL99A'\";\n    return this.getSqlInt(connection, query);\n  }\n\n  private ResultSet getEmployeesDataOrderBySalaryDesc(Connection connection) throws SQLException {\n    String query = \"SELECT * FROM employees ORDER BY salary DESC\";\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n    return statement.executeQuery(query);\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqn-EbSzyy1FvEgI",
+    "rule": "java:S2259",
+    "severity": "MAJOR",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/server/StartWebGoat.java",
+    "project": "Webgoat",
+    "line": 44,
+    "hash": "c3c9372a598d7030e3bdbda5529a8f8b",
+    "textRange": {
+      "startLine": 44,
+      "endLine": 44,
+      "startOffset": 21,
+      "endOffset": 32
+    },
+    "flows": [
+      {
+        "locations": [
+          {
+            "component": "Webgoat:src/main/java/org/owasp/webgoat/server/StartWebGoat.java",
+            "textRange": {
+              "startLine": 44,
+              "endLine": 44,
+              "startOffset": 21,
+              "endOffset": 32
+            },
+            "msg": "'url' is dereferenced.",
+            "msgFormattings": []
+          },
+          {
+            "component": "Webgoat:src/main/java/org/owasp/webgoat/server/StartWebGoat.java",
+            "textRange": {
+              "startLine": 39,
+              "endLine": 39,
+              "startOffset": 4,
+              "endOffset": 73
+            },
+            "msg": "Implies 'url' can be null.",
+            "msgFormattings": []
+          },
+          {
+            "component": "Webgoat:src/main/java/org/owasp/webgoat/server/StartWebGoat.java",
+            "textRange": {
+              "startLine": 39,
+              "endLine": 39,
+              "startOffset": 14,
+              "endOffset": 72
+            },
+            "msg": "'getProperty()' can return null.",
+            "msgFormattings": []
+          }
+        ]
+      }
+    ],
+    "status": "OPEN",
+    "message": "A \"NullPointerException\" could be thrown; \"url\" is nullable here.",
+    "effort": "10min",
+    "debt": "10min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe"
+    ],
+    "creationDate": "2023-12-04T06:59:29+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2022 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.server;\n\nimport lombok.extern.slf4j.Slf4j;\nimport org.owasp.webgoat.container.WebGoat;\nimport org.owasp.webgoat.webwolf.WebWolf;\nimport org.springframework.boot.ResourceBanner;\nimport org.springframework.boot.WebApplicationType;\nimport org.springframework.boot.builder.SpringApplicationBuilder;\nimport org.springframework.context.ApplicationContext;\nimport org.springframework.core.io.ClassPathResource;\n\n@Slf4j\npublic class StartWebGoat {\n\n  public static void main(String[] args) {\n    var parentBuilder =\n        new SpringApplicationBuilder().parent(ParentConfig.class).web(WebApplicationType.NONE);\n    parentBuilder\n        .child(WebWolf.class)\n        .banner(new ResourceBanner(new ClassPathResource(\"banner-webwolf.txt\")))\n        .web(WebApplicationType.SERVLET)\n        .run(args);\n\n    ApplicationContext webGoatContext =\n        parentBuilder\n            .child(WebGoat.class)\n            .banner(new ResourceBanner(new ClassPathResource(\"banner-webgoat.txt\")))\n            .web(WebApplicationType.SERVLET)\n            .run(args);\n\n    printStartUpMessage(webGoatContext);\n  }\n\n  private static void printStartUpMessage(ApplicationContext webGoatContext) {\n    var url = webGoatContext.getEnvironment().getProperty(\"webgoat.url\");\n    var sslEnabled =\n        webGoatContext.getEnvironment().getProperty(\"server.ssl.enabled\", Boolean.class);\n    log.warn(\n        \"Please browse to \" + \"{} to start using WebGoat...\",\n        sslEnabled ? url.replace(\"http\", \"https\") : url);\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqmGEbSzyy1FvEdW",
+    "rule": "java:S2119",
+    "severity": "CRITICAL",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/ImageServlet.java",
+    "project": "Webgoat",
+    "line": 21,
+    "hash": "4900435d7b66393c08f8724f71ef3603",
+    "textRange": {
+      "startLine": 21,
+      "endLine": 21,
+      "startOffset": 40,
+      "endOffset": 46
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Save and re-use this \"Random\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "owasp-a6"
+    ],
+    "creationDate": "2023-02-22T10:01:34+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2020 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.challenges.challenge1;\n\nimport static org.springframework.web.bind.annotation.RequestMethod.GET;\nimport static org.springframework.web.bind.annotation.RequestMethod.POST;\n\nimport java.io.IOException;\nimport java.util.Random;\nimport org.springframework.core.io.ClassPathResource;\nimport org.springframework.http.MediaType;\nimport org.springframework.web.bind.annotation.RequestMapping;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class ImageServlet {\n\n  public static final int PINCODE = new Random().nextInt(10000);\n\n  @RequestMapping(\n      method = {GET, POST},\n      value = \"/challenge/logo\",\n      produces = MediaType.IMAGE_PNG_VALUE)\n  @ResponseBody\n  public byte[] logo() throws IOException {\n    byte[] in =\n        new ClassPathResource(\"lessons/challenges/images/webgoat2.png\")\n            .getInputStream()\n            .readAllBytes();\n\n    String pincode = String.format(\"%04d\", PINCODE);\n\n    in[81216] = (byte) pincode.charAt(0);\n    in[81217] = (byte) pincode.charAt(1);\n    in[81218] = (byte) pincode.charAt(2);\n    in[81219] = (byte) pincode.charAt(3);\n\n    return in;\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqmEEbSzyy1FvEdT",
+    "rule": "java:S2583",
+    "severity": "MAJOR",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+    "project": "Webgoat",
+    "line": 39,
+    "hash": "44dec46b6659957c4c31afa9c1787f31",
+    "textRange": {
+      "startLine": 39,
+      "endLine": 39,
+      "startOffset": 15,
+      "endOffset": 30
+    },
+    "flows": [
+      {
+        "locations": [
+          {
+            "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+            "textRange": {
+              "startLine": 39,
+              "endLine": 39,
+              "startOffset": 15,
+              "endOffset": 30
+            },
+            "msg": "Expression is always false.",
+            "msgFormattings": []
+          },
+          {
+            "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+            "textRange": {
+              "startLine": 34,
+              "endLine": 36,
+              "startOffset": 15,
+              "endOffset": 33
+            },
+            "msg": "'equals()' can return not null.",
+            "msgFormattings": []
+          },
+          {
+            "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+            "textRange": {
+              "startLine": 34,
+              "endLine": 36,
+              "startOffset": 15,
+              "endOffset": 33
+            },
+            "msg": "Implies 'replace' is not null.",
+            "msgFormattings": []
+          },
+          {
+            "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+            "textRange": {
+              "startLine": 36,
+              "endLine": 36,
+              "startOffset": 24,
+              "endOffset": 32
+            },
+            "msg": "Implies 'password' is not null.",
+            "msgFormattings": []
+          }
+        ]
+      },
+      {
+        "locations": [
+          {
+            "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+            "textRange": {
+              "startLine": 39,
+              "endLine": 39,
+              "startOffset": 15,
+              "endOffset": 30
+            },
+            "msg": "Expression is always false.",
+            "msgFormattings": []
+          },
+          {
+            "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+            "textRange": {
+              "startLine": 32,
+              "endLine": 36,
+              "startOffset": 4,
+              "endOffset": 34
+            },
+            "msg": "Implies 'passwordCorrect' is false.",
+            "msgFormattings": []
+          }
+        ]
+      }
+    ],
+    "status": "OPEN",
+    "message": "Change this condition so that it does not always evaluate to \"false\"",
+    "effort": "15min",
+    "debt": "15min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "pitfall",
+      "suspicious",
+      "unused"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2014 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.challenges.challenge1;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\nimport static org.owasp.webgoat.lessons.challenges.SolutionConstants.PASSWORD;\n\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.owasp.webgoat.lessons.challenges.Flags;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class Assignment1 implements AssignmentEndpoint {\n\n  private final Flags flags;\n\n  public Assignment1(Flags flags) {\n    this.flags = flags;\n  }\n\n  @PostMapping(\"/challenge/1\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String username, @RequestParam String password) {\n    boolean ipAddressKnown = true;\n    boolean passwordCorrect =\n        \"admin\".equals(username)\n            && PASSWORD\n                .replace(\"1234\", String.format(\"%04d\", ImageServlet.PINCODE))\n                .equals(password);\n    if (passwordCorrect && ipAddressKnown) {\n      return success(this).feedback(\"challenge.solved\").feedbackArgs(flags.getFlag(1)).build();\n    } else if (passwordCorrect) {\n      return failed(this).feedback(\"ip.address.unknown\").build();\n    }\n    return failed(this).build();\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqmBEbSzyy1FvEdQ",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge5/Assignment5.java",
+    "project": "Webgoat",
+    "line": 44,
+    "hash": "b8c256562753ca687938050f1503f83d",
+    "textRange": {
+      "startLine": 44,
+      "endLine": 49,
+      "startOffset": 10,
+      "endOffset": 24
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.challenges.challenge5;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.sql.PreparedStatement;\nimport java.sql.ResultSet;\nimport lombok.RequiredArgsConstructor;\nimport lombok.extern.slf4j.Slf4j;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.owasp.webgoat.lessons.challenges.Flags;\nimport org.springframework.util.StringUtils;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@Slf4j\n@RequiredArgsConstructor\npublic class Assignment5 implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n  private final Flags flags;\n\n  @PostMapping(\"/challenge/5\")\n  @ResponseBody\n  public AttackResult login(\n      @RequestParam String username_login, @RequestParam String password_login) throws Exception {\n    if (!StringUtils.hasText(username_login) || !StringUtils.hasText(password_login)) {\n      return failed(this).feedback(\"required4\").build();\n    }\n    if (!\"Larry\".equals(username_login)) {\n      return failed(this).feedback(\"user.not.larry\").feedbackArgs(username_login).build();\n    }\n    try (var connection = dataSource.getConnection()) {\n      PreparedStatement statement =\n          connection.prepareStatement(\n              \"select password from challenge_users where userid = '\"\n                  + username_login\n                  + \"' and password = '\"\n                  + password_login\n                  + \"'\");\n      ResultSet resultSet = statement.executeQuery();\n\n      if (resultSet.next()) {\n        return success(this).feedback(\"challenge.solved\").feedbackArgs(flags.getFlag(5)).build();\n      } else {\n        return failed(this).feedback(\"challenge.close\").build();\n      }\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqjHEbSzyy1FvEaX",
+    "rule": "java:S2119",
+    "severity": "CRITICAL",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/cryptography/EncodingAssignment.java",
+    "project": "Webgoat",
+    "line": 37,
+    "hash": "98ba4a03eed11a131c64a31f79d34dcd",
+    "textRange": {
+      "startLine": 37,
+      "endLine": 37,
+      "startOffset": 40,
+      "endOffset": 46
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Save and re-use this \"Random\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "owasp-a6"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.cryptography;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport jakarta.servlet.http.HttpServletRequest;\nimport java.util.Base64;\nimport java.util.Random;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.http.MediaType;\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class EncodingAssignment implements AssignmentEndpoint {\n\n  public static String getBasicAuth(String username, String password) {\n    return Base64.getEncoder().encodeToString(username.concat(\":\").concat(password).getBytes());\n  }\n\n  @GetMapping(path = \"/crypto/encoding/basic\", produces = MediaType.TEXT_HTML_VALUE)\n  @ResponseBody\n  public String getBasicAuth(HttpServletRequest request) {\n\n    String basicAuth = (String) request.getSession().getAttribute(\"basicAuth\");\n    String username = request.getUserPrincipal().getName();\n    if (basicAuth == null) {\n      String password =\n          HashingAssignment.SECRETS[new Random().nextInt(HashingAssignment.SECRETS.length)];\n      basicAuth = getBasicAuth(username, password);\n      request.getSession().setAttribute(\"basicAuth\", basicAuth);\n    }\n    return \"Authorization: Basic \".concat(basicAuth);\n  }\n\n  @PostMapping(\"/crypto/encoding/basic-auth\")\n  @ResponseBody\n  public AttackResult completed(\n      HttpServletRequest request,\n      @RequestParam String answer_user,\n      @RequestParam String answer_pwd) {\n    String basicAuth = (String) request.getSession().getAttribute(\"basicAuth\");\n    if (basicAuth != null\n        && answer_user != null\n        && answer_pwd != null\n        && basicAuth.equals(getBasicAuth(answer_user, answer_pwd))) {\n      return success(this).feedback(\"crypto-encoding.success\").build();\n    } else {\n      return failed(this).feedback(\"crypto-encoding.empty\").build();\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqleEbSzyy1FvEcu",
+    "rule": "java:S2119",
+    "severity": "CRITICAL",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/jwt/JWTSecretKeyEndpoint.java",
+    "project": "Webgoat",
+    "line": 38,
+    "hash": "f634d99742be1b0a0bfc5394ce072e27",
+    "textRange": {
+      "startLine": 38,
+      "endLine": 38,
+      "startOffset": 42,
+      "endOffset": 48
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Save and re-use this \"Random\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "owasp-a6"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2018 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.jwt;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport io.jsonwebtoken.Claims;\nimport io.jsonwebtoken.Jwt;\nimport io.jsonwebtoken.Jwts;\nimport io.jsonwebtoken.SignatureAlgorithm;\nimport io.jsonwebtoken.impl.TextCodec;\nimport java.time.Instant;\nimport java.util.Calendar;\nimport java.util.Date;\nimport java.util.List;\nimport java.util.Random;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.http.MediaType;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints({\"jwt-secret-hint1\", \"jwt-secret-hint2\", \"jwt-secret-hint3\"})\npublic class JWTSecretKeyEndpoint implements AssignmentEndpoint {\n\n  public static final String[] SECRETS = {\n    \"victory\", \"business\", \"available\", \"shipping\", \"washington\"\n  };\n  public static final String JWT_SECRET =\n      TextCodec.BASE64.encode(SECRETS[new Random().nextInt(SECRETS.length)]);\n  private static final String WEBGOAT_USER = \"WebGoat\";\n  private static final List<String> expectedClaims =\n      List.of(\"iss\", \"iat\", \"exp\", \"aud\", \"sub\", \"username\", \"Email\", \"Role\");\n\n  @RequestMapping(path = \"/JWT/secret/gettoken\", produces = MediaType.TEXT_HTML_VALUE)\n  @ResponseBody\n  public String getSecretToken() {\n    return Jwts.builder()\n        .setIssuer(\"WebGoat Token Builder\")\n        .setAudience(\"webgoat.org\")\n        .setIssuedAt(Calendar.getInstance().getTime())\n        .setExpiration(Date.from(Instant.now().plusSeconds(60)))\n        .setSubject(\"tom@webgoat.org\")\n        .claim(\"username\", \"Tom\")\n        .claim(\"Email\", \"tom@webgoat.org\")\n        .claim(\"Role\", new String[] {\"Manager\", \"Project Administrator\"})\n        .signWith(SignatureAlgorithm.HS256, JWT_SECRET)\n        .compact();\n  }\n\n  @PostMapping(\"/JWT/secret\")\n  @ResponseBody\n  public AttackResult login(@RequestParam String token) {\n    try {\n      Jwt jwt = Jwts.parser().setSigningKey(JWT_SECRET).parseClaimsJws(token);\n      Claims claims = (Claims) jwt.getBody();\n      if (!claims.keySet().containsAll(expectedClaims)) {\n        return failed(this).feedback(\"jwt-secret-claims-missing\").build();\n      } else {\n        String user = (String) claims.get(\"username\");\n\n        if (WEBGOAT_USER.equalsIgnoreCase(user)) {\n          return success(this).build();\n        } else {\n          return failed(this).feedback(\"jwt-secret-incorrect-user\").feedbackArgs(user).build();\n        }\n      }\n    } catch (Exception e) {\n      return failed(this).feedback(\"jwt-invalid-token\").output(e.getMessage()).build();\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqlUEbSzyy1FvEcX",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/jwt/claimmisuse/JWTHeaderKIDEndpoint.java",
+    "project": "Webgoat",
+    "line": 73,
+    "hash": "4717d53ebfdfea8477f780ec66151dcb",
+    "textRange": {
+      "startLine": 73,
+      "endLine": 74,
+      "startOffset": 30,
+      "endOffset": 52
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2018 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.jwt.claimmisuse;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport io.jsonwebtoken.Claims;\nimport io.jsonwebtoken.JwsHeader;\nimport io.jsonwebtoken.Jwt;\nimport io.jsonwebtoken.JwtException;\nimport io.jsonwebtoken.Jwts;\nimport io.jsonwebtoken.SigningKeyResolverAdapter;\nimport io.jsonwebtoken.impl.TextCodec;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport org.apache.commons.lang3.StringUtils;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PathVariable;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints({\n  \"jwt-kid-hint1\",\n  \"jwt-kid-hint2\",\n  \"jwt-kid-hint3\",\n  \"jwt-kid-hint4\",\n  \"jwt-kid-hint5\",\n  \"jwt-kid-hint6\"\n})\n@RequestMapping(\"/JWT/\")\npublic class JWTHeaderKIDEndpoint implements AssignmentEndpoint {\n  private final LessonDataSource dataSource;\n\n  private JWTHeaderKIDEndpoint(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"kid/follow/{user}\")\n  public @ResponseBody String follow(@PathVariable(\"user\") String user) {\n    if (\"Jerry\".equals(user)) {\n      return \"Following yourself seems redundant\";\n    } else {\n      return \"You are now following Tom\";\n    }\n  }\n\n  @PostMapping(\"kid/delete\")\n  public @ResponseBody AttackResult resetVotes(@RequestParam(\"token\") String token) {\n    if (StringUtils.isEmpty(token)) {\n      return failed(this).feedback(\"jwt-invalid-token\").build();\n    } else {\n      try {\n        final String[] errorMessage = {null};\n        Jwt jwt =\n            Jwts.parser()\n                .setSigningKeyResolver(\n                    new SigningKeyResolverAdapter() {\n                      @Override\n                      public byte[] resolveSigningKeyBytes(JwsHeader header, Claims claims) {\n                        final String kid = (String) header.get(\"kid\");\n                        try (var connection = dataSource.getConnection()) {\n                          ResultSet rs =\n                              connection\n                                  .createStatement()\n                                  .executeQuery(\n                                      \"SELECT key FROM jwt_keys WHERE id = '\" + kid + \"'\");\n                          while (rs.next()) {\n                            return TextCodec.BASE64.decode(rs.getString(1));\n                          }\n                        } catch (SQLException e) {\n                          errorMessage[0] = e.getMessage();\n                        }\n                        return null;\n                      }\n                    })\n                .parseClaimsJws(token);\n        if (errorMessage[0] != null) {\n          return failed(this).output(errorMessage[0]).build();\n        }\n        Claims claims = (Claims) jwt.getBody();\n        String username = (String) claims.get(\"username\");\n        if (\"Jerry\".equals(username)) {\n          return failed(this).feedback(\"jwt-final-jerry-account\").build();\n        }\n        if (\"Tom\".equals(username)) {\n          return success(this).build();\n        } else {\n          return failed(this).feedback(\"jwt-final-not-tom\").build();\n        }\n      } catch (JwtException e) {\n        return failed(this).feedback(\"jwt-invalid-token\").output(e.toString()).build();\n      }\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqklEbSzyy1FvEbi",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionChallenge.java",
+    "project": "Webgoat",
+    "line": 63,
+    "hash": "d68b35cfb6712bb82079f2556141e548",
+    "textRange": {
+      "startLine": 63,
+      "endLine": 63,
+      "startOffset": 14,
+      "endOffset": 93
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.advanced;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.informationMessage;\n\nimport java.sql.*;\nimport lombok.extern.slf4j.Slf4j;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.util.StringUtils;\nimport org.springframework.web.bind.annotation.PutMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlInjectionChallenge1\",\n      \"SqlInjectionChallenge2\",\n      \"SqlInjectionChallenge3\",\n      \"SqlInjectionChallenge4\",\n      \"SqlInjectionChallenge5\",\n      \"SqlInjectionChallenge6\",\n      \"SqlInjectionChallenge7\"\n    })\n@Slf4j\npublic class SqlInjectionChallenge implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionChallenge(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PutMapping(\"/SqlInjectionAdvanced/register\")\n  // assignment path is bounded to class so we use different http method :-)\n  @ResponseBody\n  public AttackResult registerNewUser(\n      @RequestParam(\"username_reg\") String username,\n      @RequestParam(\"email_reg\") String email,\n      @RequestParam(\"password_reg\") String password) {\n    AttackResult attackResult = checkArguments(username, email, password);\n\n    if (attackResult == null) {\n\n      try (Connection connection = dataSource.getConnection()) {\n        String checkUserQuery =\n            \"select userid from sql_challenge_users where userid = '\" + username + \"'\";\n        Statement statement = connection.createStatement();\n        ResultSet resultSet = statement.executeQuery(checkUserQuery);\n\n        if (resultSet.next()) {\n          attackResult = failed(this).feedback(\"user.exists\").feedbackArgs(username).build();\n        } else {\n          PreparedStatement preparedStatement =\n              connection.prepareStatement(\"INSERT INTO sql_challenge_users VALUES (?, ?, ?)\");\n          preparedStatement.setString(1, username);\n          preparedStatement.setString(2, email);\n          preparedStatement.setString(3, password);\n          preparedStatement.execute();\n          attackResult =\n              informationMessage(this).feedback(\"user.created\").feedbackArgs(username).build();\n        }\n      } catch (SQLException e) {\n        attackResult = failed(this).output(\"Something went wrong\").build();\n      }\n    }\n    return attackResult;\n  }\n\n  private AttackResult checkArguments(String username, String email, String password) {\n    if (StringUtils.isEmpty(username)\n        || StringUtils.isEmpty(email)\n        || StringUtils.isEmpty(password)) {\n      return failed(this).feedback(\"input.invalid\").build();\n    }\n    if (username.length() > 250 || email.length() > 30 || password.length() > 30) {\n      return failed(this).feedback(\"input.invalid\").build();\n    }\n    return null;\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqkhEbSzyy1FvEba",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionChallengeLogin.java",
+    "project": "Webgoat",
+    "line": 34,
+    "hash": "b8c256562753ca687938050f1503f83d",
+    "textRange": {
+      "startLine": 34,
+      "endLine": 35,
+      "startOffset": 10,
+      "endOffset": 91
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2018 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.advanced;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class SqlInjectionChallengeLogin implements AssignmentEndpoint {\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionChallengeLogin(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjectionAdvanced/login\")\n  @ResponseBody\n  public AttackResult login(\n      @RequestParam(\"username_login\") String username,\n      @RequestParam(\"password_login\") String password)\n      throws Exception {\n    try (var connection = dataSource.getConnection()) {\n      var statement =\n          connection.prepareStatement(\n              \"select password from sql_challenge_users where userid = ? and password = ?\");\n      statement.setString(1, username);\n      statement.setString(2, password);\n      var resultSet = statement.executeQuery();\n\n      if (resultSet.next()) {\n        return (\"tom\".equals(username))\n            ? success(this).build()\n            : failed(this).feedback(\"ResultsButNotTom\").build();\n      } else {\n        return failed(this).feedback(\"NoResultsMatched\").build();\n      }\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqkdEbSzyy1FvEbU",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionLesson6b.java",
+    "project": "Webgoat",
+    "line": 47,
+    "hash": "d8c33b87a8aa308c1e9ca8bd55381ed8",
+    "textRange": {
+      "startLine": 47,
+      "endLine": 48,
+      "startOffset": 12,
+      "endOffset": 78
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2014 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.advanced;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.io.IOException;\nimport java.sql.Connection;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class SqlInjectionLesson6b implements AssignmentEndpoint {\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson6b(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjectionAdvanced/attack6b\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String userid_6b) throws IOException {\n    if (userid_6b.equals(getPassword())) {\n      return success(this).build();\n    } else {\n      return failed(this).build();\n    }\n  }\n\n  protected String getPassword() {\n    String password = \"dave\";\n    try (Connection connection = dataSource.getConnection()) {\n      String query = \"SELECT password FROM user_system_data WHERE user_name = 'dave'\";\n      try {\n        Statement statement =\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n        ResultSet results = statement.executeQuery(query);\n\n        if (results != null && results.first()) {\n          password = results.getString(\"password\");\n        }\n      } catch (SQLException sqle) {\n        sqle.printStackTrace();\n        // do nothing\n      }\n    } catch (Exception e) {\n      e.printStackTrace();\n      // do nothing\n    }\n    return (password);\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqk-EbSzyy1FvEcH",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java",
+    "project": "Webgoat",
+    "line": 54,
+    "hash": "d8c33b87a8aa308c1e9ca8bd55381ed8",
+    "textRange": {
+      "startLine": 54,
+      "endLine": 55,
+      "startOffset": 12,
+      "endOffset": 78
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.introduction;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.sql.Connection;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlStringInjectionHint.10.1\",\n      \"SqlStringInjectionHint.10.2\",\n      \"SqlStringInjectionHint.10.3\",\n      \"SqlStringInjectionHint.10.4\",\n      \"SqlStringInjectionHint.10.5\",\n      \"SqlStringInjectionHint.10.6\"\n    })\npublic class SqlInjectionLesson10 implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson10(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjection/attack10\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String action_string) {\n    return injectableQueryAvailability(action_string);\n  }\n\n  protected AttackResult injectableQueryAvailability(String action) {\n    StringBuilder output = new StringBuilder();\n    String query = \"SELECT * FROM access_log WHERE action LIKE '%\" + action + \"%'\";\n\n    try (Connection connection = dataSource.getConnection()) {\n      try {\n        Statement statement =\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n        ResultSet results = statement.executeQuery(query);\n\n        if (results.getStatement() != null) {\n          results.first();\n          output.append(SqlInjectionLesson8.generateTable(results));\n          return failed(this)\n              .feedback(\"sql-injection.10.entries\")\n              .output(output.toString())\n              .build();\n        } else {\n          if (tableExists(connection)) {\n            return failed(this)\n                .feedback(\"sql-injection.10.entries\")\n                .output(output.toString())\n                .build();\n          } else {\n            return success(this).feedback(\"sql-injection.10.success\").build();\n          }\n        }\n      } catch (SQLException e) {\n        if (tableExists(connection)) {\n          return failed(this)\n              .output(\n                  \"<span class='feedback-negative'>\"\n                      + e.getMessage()\n                      + \"</span><br>\"\n                      + output.toString())\n              .build();\n        } else {\n          return success(this).feedback(\"sql-injection.10.success\").build();\n        }\n      }\n\n    } catch (Exception e) {\n      return failed(this)\n          .output(\"<span class='feedback-negative'>\" + e.getMessage() + \"</span>\")\n          .build();\n    }\n  }\n\n  private boolean tableExists(Connection connection) {\n    try {\n      Statement stmt =\n          connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n      ResultSet results = stmt.executeQuery(\"SELECT * FROM access_log\");\n      int cols = results.getMetaData().getColumnCount();\n      return (cols > 0);\n    } catch (SQLException e) {\n      String errorMsg = e.getMessage();\n      if (errorMsg.contains(\"object not found: ACCESS_LOG\")) {\n        return false;\n      } else {\n        return true;\n      }\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqk-EbSzyy1FvEcG",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java",
+    "project": "Webgoat",
+    "line": 99,
+    "hash": "c584f5c8e54fe7d76b151d192cea557a",
+    "textRange": {
+      "startLine": 99,
+      "endLine": 99,
+      "startOffset": 10,
+      "endOffset": 99
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.introduction;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.sql.Connection;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlStringInjectionHint.10.1\",\n      \"SqlStringInjectionHint.10.2\",\n      \"SqlStringInjectionHint.10.3\",\n      \"SqlStringInjectionHint.10.4\",\n      \"SqlStringInjectionHint.10.5\",\n      \"SqlStringInjectionHint.10.6\"\n    })\npublic class SqlInjectionLesson10 implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson10(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjection/attack10\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String action_string) {\n    return injectableQueryAvailability(action_string);\n  }\n\n  protected AttackResult injectableQueryAvailability(String action) {\n    StringBuilder output = new StringBuilder();\n    String query = \"SELECT * FROM access_log WHERE action LIKE '%\" + action + \"%'\";\n\n    try (Connection connection = dataSource.getConnection()) {\n      try {\n        Statement statement =\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n        ResultSet results = statement.executeQuery(query);\n\n        if (results.getStatement() != null) {\n          results.first();\n          output.append(SqlInjectionLesson8.generateTable(results));\n          return failed(this)\n              .feedback(\"sql-injection.10.entries\")\n              .output(output.toString())\n              .build();\n        } else {\n          if (tableExists(connection)) {\n            return failed(this)\n                .feedback(\"sql-injection.10.entries\")\n                .output(output.toString())\n                .build();\n          } else {\n            return success(this).feedback(\"sql-injection.10.success\").build();\n          }\n        }\n      } catch (SQLException e) {\n        if (tableExists(connection)) {\n          return failed(this)\n              .output(\n                  \"<span class='feedback-negative'>\"\n                      + e.getMessage()\n                      + \"</span><br>\"\n                      + output.toString())\n              .build();\n        } else {\n          return success(this).feedback(\"sql-injection.10.success\").build();\n        }\n      }\n\n    } catch (Exception e) {\n      return failed(this)\n          .output(\"<span class='feedback-negative'>\" + e.getMessage() + \"</span>\")\n          .build();\n    }\n  }\n\n  private boolean tableExists(Connection connection) {\n    try {\n      Statement stmt =\n          connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n      ResultSet results = stmt.executeQuery(\"SELECT * FROM access_log\");\n      int cols = results.getMetaData().getColumnCount();\n      return (cols > 0);\n    } catch (SQLException e) {\n      String errorMsg = e.getMessage();\n      if (errorMsg.contains(\"object not found: ACCESS_LOG\")) {\n        return false;\n      } else {\n        return true;\n      }\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqlDEbSzyy1FvEcM",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson3.java",
+    "project": "Webgoat",
+    "line": 46,
+    "hash": "5f9024a8d5bfd8a70e0069c60989ef8e",
+    "textRange": {
+      "startLine": 46,
+      "endLine": 46,
+      "startOffset": 12,
+      "endOffset": 81
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2014 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.introduction;\n\nimport static java.sql.ResultSet.CONCUR_READ_ONLY;\nimport static java.sql.ResultSet.TYPE_SCROLL_INSENSITIVE;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.sql.Connection;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(value = {\"SqlStringInjectionHint3-1\", \"SqlStringInjectionHint3-2\"})\npublic class SqlInjectionLesson3 implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson3(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjection/attack3\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String query) {\n    return injectableQuery(query);\n  }\n\n  protected AttackResult injectableQuery(String query) {\n    try (Connection connection = dataSource.getConnection()) {\n      try (Statement statement =\n          connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY)) {\n        Statement checkStatement =\n            connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY);\n        statement.executeUpdate(query);\n        ResultSet results =\n            checkStatement.executeQuery(\"SELECT * FROM employees WHERE last_name='Barnett';\");\n        StringBuilder output = new StringBuilder();\n        // user completes lesson if the department of Tobi Barnett now is 'Sales'\n        results.first();\n        if (results.getString(\"department\").equals(\"Sales\")) {\n          output.append(\"<span class='feedback-positive'>\" + query + \"</span>\");\n          output.append(SqlInjectionLesson8.generateTable(results));\n          return success(this).output(output.toString()).build();\n        } else {\n          return failed(this).output(output.toString()).build();\n        }\n\n      } catch (SQLException sqle) {\n        return failed(this).output(sqle.getMessage()).build();\n      }\n    } catch (Exception e) {\n      return failed(this).output(this.getClass().getName() + \" : \" + e.getMessage()).build();\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqlAEbSzyy1FvEcK",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson5.java",
+    "project": "Webgoat",
+    "line": 82,
+    "hash": "b8c256562753ca687938050f1503f83d",
+    "textRange": {
+      "startLine": 82,
+      "endLine": 84,
+      "startOffset": 10,
+      "endOffset": 25
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2014 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.introduction;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport jakarta.annotation.PostConstruct;\nimport java.sql.Connection;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlStringInjectionHint5-1\",\n      \"SqlStringInjectionHint5-2\",\n      \"SqlStringInjectionHint5-3\",\n      \"SqlStringInjectionHint5-4\"\n    })\npublic class SqlInjectionLesson5 implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson5(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostConstruct\n  public void createUser() {\n    // HSQLDB does not support CREATE USER with IF NOT EXISTS so we need to do it in code (using\n    // DROP first will throw error if user does not exists)\n    try (Connection connection = dataSource.getConnection()) {\n      try (var statement =\n          connection.prepareStatement(\"CREATE USER unauthorized_user PASSWORD test\")) {\n        statement.execute();\n      }\n    } catch (Exception e) {\n      // user already exists continue\n    }\n  }\n\n  @PostMapping(\"/SqlInjection/attack5\")\n  @ResponseBody\n  public AttackResult completed(String query) {\n    createUser();\n    return injectableQuery(query);\n  }\n\n  protected AttackResult injectableQuery(String query) {\n    try (Connection connection = dataSource.getConnection()) {\n      try (Statement statement =\n          connection.createStatement(\n              ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)) {\n        statement.executeQuery(query);\n        if (checkSolution(connection)) {\n          return success(this).build();\n        }\n        return failed(this).output(\"Your query was: \" + query).build();\n      }\n    } catch (Exception e) {\n      return failed(this)\n          .output(\n              this.getClass().getName() + \" : \" + e.getMessage() + \"<br> Your query was: \" + query)\n          .build();\n    }\n  }\n\n  private boolean checkSolution(Connection connection) {\n    try {\n      var stmt =\n          connection.prepareStatement(\n              \"SELECT * FROM INFORMATION_SCHEMA.TABLE_PRIVILEGES WHERE TABLE_NAME = ? AND GRANTEE =\"\n                  + \" ?\");\n      stmt.setString(1, \"GRANT_RIGHTS\");\n      stmt.setString(2, \"UNAUTHORIZED_USER\");\n      var resultSet = stmt.executeQuery();\n      return resultSet.next();\n    } catch (SQLException throwables) {\n      return false;\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqk4EbSzyy1FvEb_",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson5b.java",
+    "project": "Webgoat",
+    "line": 48,
+    "hash": "b8c256562753ca687938050f1503f83d",
+    "textRange": {
+      "startLine": 48,
+      "endLine": 49,
+      "startOffset": 10,
+      "endOffset": 89
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2016 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.introduction;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.io.IOException;\nimport java.sql.*;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlStringInjectionHint5b1\",\n      \"SqlStringInjectionHint5b2\",\n      \"SqlStringInjectionHint5b3\",\n      \"SqlStringInjectionHint5b4\"\n    })\npublic class SqlInjectionLesson5b implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson5b(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjection/assignment5b\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String userid, @RequestParam String login_count)\n      throws IOException {\n    return injectableQuery(login_count, userid);\n  }\n\n  protected AttackResult injectableQuery(String login_count, String accountName) {\n    String queryString = \"SELECT * From user_data WHERE Login_Count = ? and userid= \" + accountName;\n    try (Connection connection = dataSource.getConnection()) {\n      PreparedStatement query =\n          connection.prepareStatement(\n              queryString, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n\n      int count = 0;\n      try {\n        count = Integer.parseInt(login_count);\n      } catch (Exception e) {\n        return failed(this)\n            .output(\n                \"Could not parse: \"\n                    + login_count\n                    + \" to a number\"\n                    + \"<br> Your query was: \"\n                    + queryString.replace(\"?\", login_count))\n            .build();\n      }\n\n      query.setInt(1, count);\n      // String query = \"SELECT * FROM user_data WHERE Login_Count = \" + login_count + \" and userid\n      // = \" + accountName, ;\n      try {\n        ResultSet results = query.executeQuery();\n\n        if ((results != null) && (results.first() == true)) {\n          ResultSetMetaData resultsMetaData = results.getMetaData();\n          StringBuilder output = new StringBuilder();\n\n          output.append(SqlInjectionLesson5a.writeTable(results, resultsMetaData));\n          results.last();\n\n          // If they get back more than one user they succeeded\n          if (results.getRow() >= 6) {\n            return success(this)\n                .feedback(\"sql-injection.5b.success\")\n                .output(\"Your query was: \" + queryString.replace(\"?\", login_count))\n                .feedbackArgs(output.toString())\n                .build();\n          } else {\n            return failed(this)\n                .output(\n                    output.toString()\n                        + \"<br> Your query was: \"\n                        + queryString.replace(\"?\", login_count))\n                .build();\n          }\n\n        } else {\n          return failed(this)\n              .feedback(\"sql-injection.5b.no.results\")\n              .output(\"Your query was: \" + queryString.replace(\"?\", login_count))\n              .build();\n        }\n      } catch (SQLException sqle) {\n\n        return failed(this)\n            .output(\n                sqle.getMessage() + \"<br> Your query was: \" + queryString.replace(\"?\", login_count))\n            .build();\n      }\n    } catch (Exception e) {\n      return failed(this)\n          .output(\n              this.getClass().getName()\n                  + \" : \"\n                  + e.getMessage()\n                  + \"<br> Your query was: \"\n                  + queryString.replace(\"?\", login_count))\n          .build();\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqk2EbSzyy1FvEb1",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson8.java",
+    "project": "Webgoat",
+    "line": 59,
+    "hash": "d8c33b87a8aa308c1e9ca8bd55381ed8",
+    "textRange": {
+      "startLine": 59,
+      "endLine": 60,
+      "startOffset": 12,
+      "endOffset": 78
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2023-01-04T07:07:23+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2016 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.introduction;\n\nimport static java.sql.ResultSet.CONCUR_UPDATABLE;\nimport static java.sql.ResultSet.TYPE_SCROLL_SENSITIVE;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.sql.*;\nimport java.text.SimpleDateFormat;\nimport java.util.Calendar;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlStringInjectionHint.8.1\",\n      \"SqlStringInjectionHint.8.2\",\n      \"SqlStringInjectionHint.8.3\",\n      \"SqlStringInjectionHint.8.4\",\n      \"SqlStringInjectionHint.8.5\"\n    })\npublic class SqlInjectionLesson8 implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson8(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjection/attack8\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String name, @RequestParam String auth_tan) {\n    return injectableQueryConfidentiality(name, auth_tan);\n  }\n\n  protected AttackResult injectableQueryConfidentiality(String name, String auth_tan) {\n    StringBuilder output = new StringBuilder();\n    String query =\n        \"SELECT * FROM employees WHERE last_name = '\"\n            + name\n            + \"' AND auth_tan = '\"\n            + auth_tan\n            + \"'\";\n\n    try (Connection connection = dataSource.getConnection()) {\n      try {\n        Statement statement =\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE);\n        log(connection, query);\n        ResultSet results = statement.executeQuery(query);\n\n        if (results.getStatement() != null) {\n          if (results.first()) {\n            output.append(generateTable(results));\n            results.last();\n\n            if (results.getRow() > 1) {\n              // more than one record, the user succeeded\n              return success(this)\n                  .feedback(\"sql-injection.8.success\")\n                  .output(output.toString())\n                  .build();\n            } else {\n              // only one record\n              return failed(this).feedback(\"sql-injection.8.one\").output(output.toString()).build();\n            }\n\n          } else {\n            // no results\n            return failed(this).feedback(\"sql-injection.8.no.results\").build();\n          }\n        } else {\n          return failed(this).build();\n        }\n      } catch (SQLException e) {\n        return failed(this)\n            .output(\"<br><span class='feedback-negative'>\" + e.getMessage() + \"</span>\")\n            .build();\n      }\n\n    } catch (Exception e) {\n      return failed(this)\n          .output(\"<br><span class='feedback-negative'>\" + e.getMessage() + \"</span>\")\n          .build();\n    }\n  }\n\n  public static String generateTable(ResultSet results) throws SQLException {\n    ResultSetMetaData resultsMetaData = results.getMetaData();\n    int numColumns = resultsMetaData.getColumnCount();\n    results.beforeFirst();\n    StringBuilder table = new StringBuilder();\n    table.append(\"<table>\");\n\n    if (results.next()) {\n      table.append(\"<tr>\");\n      for (int i = 1; i < (numColumns + 1); i++) {\n        table.append(\"<th>\" + resultsMetaData.getColumnName(i) + \"</th>\");\n      }\n      table.append(\"</tr>\");\n\n      results.beforeFirst();\n      while (results.next()) {\n        table.append(\"<tr>\");\n        for (int i = 1; i < (numColumns + 1); i++) {\n          table.append(\"<td>\" + results.getString(i) + \"</td>\");\n        }\n        table.append(\"</tr>\");\n      }\n\n    } else {\n      table.append(\"Query Successful; however no data was returned from this query.\");\n    }\n\n    table.append(\"</table>\");\n    return (table.toString());\n  }\n\n  public static void log(Connection connection, String action) {\n    action = action.replace('\\'', '\"');\n    Calendar cal = Calendar.getInstance();\n    SimpleDateFormat sdf = new SimpleDateFormat(\"yyyy-MM-dd HH:mm:ss\");\n    String time = sdf.format(cal.getTime());\n\n    String logQuery =\n        \"INSERT INTO access_log (time, action) VALUES ('\" + time + \"', '\" + action + \"')\";\n\n    try {\n      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n      statement.executeUpdate(logQuery);\n    } catch (SQLException e) {\n      System.err.println(e.getMessage());\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqnSEbSzyy1FvEfZ",
+    "rule": "java:S2119",
+    "severity": "CRITICAL",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/hijacksession/cas/HijackSessionAuthenticationProvider.java",
+    "project": "Webgoat",
+    "line": 25,
+    "hash": "1ba805b19a22d586ae5f7cc667b97705",
+    "textRange": {
+      "startLine": 25,
+      "endLine": 25,
+      "startOffset": 31,
+      "endOffset": 37
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Save and re-use this \"Random\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "angel@olleb.com",
+    "tags": [
+      "owasp-a6"
+    ],
+    "creationDate": "2021-11-19T12:07:49+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2021 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.hijacksession.cas;\n\nimport java.time.Instant;\nimport java.util.LinkedList;\nimport java.util.Queue;\nimport java.util.Random;\nimport java.util.concurrent.ThreadLocalRandom;\nimport java.util.function.DoublePredicate;\nimport java.util.function.Supplier;\nimport org.apache.commons.lang3.StringUtils;\nimport org.springframework.stereotype.Component;\nimport org.springframework.web.context.annotation.ApplicationScope;\n\n// weak id value and mechanism\n\n@ApplicationScope\n@Component\npublic class HijackSessionAuthenticationProvider implements AuthenticationProvider<Authentication> {\n\n  private Queue<String> sessions = new LinkedList<>();\n  private static long id = new Random().nextLong() & Long.MAX_VALUE;\n  protected static final int MAX_SESSIONS = 50;\n\n  private static final DoublePredicate PROBABILITY_DOUBLE_PREDICATE = pr -> pr < 0.75;\n  private static final Supplier<String> GENERATE_SESSION_ID =\n      () -> ++id + \"-\" + Instant.now().toEpochMilli();\n  public static final Supplier<Authentication> AUTHENTICATION_SUPPLIER =\n      () -> Authentication.builder().id(GENERATE_SESSION_ID.get()).build();\n\n  @Override\n  public Authentication authenticate(Authentication authentication) {\n    if (authentication == null) {\n      return AUTHENTICATION_SUPPLIER.get();\n    }\n\n    if (StringUtils.isNotEmpty(authentication.getId())\n        && sessions.contains(authentication.getId())) {\n      authentication.setAuthenticated(true);\n      return authentication;\n    }\n\n    if (StringUtils.isEmpty(authentication.getId())) {\n      authentication.setId(GENERATE_SESSION_ID.get());\n    }\n\n    authorizedUserAutoLogin();\n\n    return authentication;\n  }\n\n  protected void authorizedUserAutoLogin() {\n    if (!PROBABILITY_DOUBLE_PREDICATE.test(ThreadLocalRandom.current().nextDouble())) {\n      Authentication authentication = AUTHENTICATION_SUPPLIER.get();\n      authentication.setAuthenticated(true);\n      addSession(authentication.getId());\n    }\n  }\n\n  protected boolean addSession(String sessionId) {\n    if (sessions.size() >= MAX_SESSIONS) {\n      sessions.remove();\n    }\n    return sessions.add(sessionId);\n  }\n\n  protected int getSessionsSize() {\n    return sessions.size();\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqm1EbSzyy1FvEfE",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileZipSlip.java",
+    "project": "Webgoat",
+    "line": 75,
+    "hash": "644d5f6ff47b2e8400686de701653c75",
+    "textRange": {
+      "startLine": 75,
+      "endLine": 75,
+      "startOffset": 20,
+      "endOffset": 57
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"ZipFile\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2021-09-23T14:09:28+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2021 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.pathtraversal;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\nimport static org.springframework.http.MediaType.ALL_VALUE;\nimport static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;\n\nimport java.io.File;\nimport java.io.IOException;\nimport java.io.InputStream;\nimport java.nio.file.Files;\nimport java.nio.file.StandardCopyOption;\nimport java.util.Arrays;\nimport java.util.Enumeration;\nimport java.util.zip.ZipEntry;\nimport java.util.zip.ZipFile;\nimport lombok.SneakyThrows;\nimport lombok.extern.slf4j.Slf4j;\nimport org.owasp.webgoat.container.CurrentUsername;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.util.FileCopyUtils;\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.PathVariable;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\nimport org.springframework.web.multipart.MultipartFile;\n\n@RestController\n@AssignmentHints({\n  \"path-traversal-zip-slip.hint1\",\n  \"path-traversal-zip-slip.hint2\",\n  \"path-traversal-zip-slip.hint3\",\n  \"path-traversal-zip-slip.hint4\"\n})\n@Slf4j\npublic class ProfileZipSlip extends ProfileUploadBase {\n\n  public ProfileZipSlip(@Value(\"${webgoat.server.directory}\") String webGoatHomeDirectory) {\n    super(webGoatHomeDirectory);\n  }\n\n  @PostMapping(\n      value = \"/PathTraversal/zip-slip\",\n      consumes = ALL_VALUE,\n      produces = APPLICATION_JSON_VALUE)\n  @ResponseBody\n  public AttackResult uploadFileHandler(\n      @RequestParam(\"uploadedFileZipSlip\") MultipartFile file, @CurrentUsername String username) {\n    if (!file.getOriginalFilename().toLowerCase().endsWith(\".zip\")) {\n      return failed(this).feedback(\"path-traversal-zip-slip.no-zip\").build();\n    } else {\n      return processZipUpload(file, username);\n    }\n  }\n\n  @SneakyThrows\n  private AttackResult processZipUpload(MultipartFile file, String username) {\n    var tmpZipDirectory = Files.createTempDirectory(username);\n    cleanupAndCreateDirectoryForUser(username);\n    var currentImage = getProfilePictureAsBase64(username);\n\n    try {\n      var uploadedZipFile = tmpZipDirectory.resolve(file.getOriginalFilename());\n      FileCopyUtils.copy(file.getBytes(), uploadedZipFile.toFile());\n\n      ZipFile zip = new ZipFile(uploadedZipFile.toFile());\n      Enumeration<? extends ZipEntry> entries = zip.entries();\n      while (entries.hasMoreElements()) {\n        ZipEntry e = entries.nextElement();\n        File f = new File(tmpZipDirectory.toFile(), e.getName());\n        InputStream is = zip.getInputStream(e);\n        Files.copy(is, f.toPath(), StandardCopyOption.REPLACE_EXISTING);\n      }\n\n      return isSolved(currentImage, getProfilePictureAsBase64(username));\n    } catch (IOException e) {\n      return failed(this).output(e.getMessage()).build();\n    }\n  }\n\n  private AttackResult isSolved(byte[] currentImage, byte[] newImage) {\n    if (Arrays.equals(currentImage, newImage)) {\n      return failed(this).output(\"path-traversal-zip-slip.extracted\").build();\n    }\n    return success(this).output(\"path-traversal-zip-slip.extracted\").build();\n  }\n\n  @GetMapping(\"/PathTraversal/zip-slip/\")\n  @ResponseBody\n  public ResponseEntity<?> getProfilePicture(@CurrentUsername String username) {\n    return super.getProfilePicture(username);\n  }\n\n  @GetMapping(\"/PathTraversal/zip-slip/profile-image/{username}\")\n  @ResponseBody\n  public ResponseEntity<?> getProfileImage(@PathVariable String username) {\n    return ResponseEntity.notFound().build();\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqm1EbSzyy1FvEfD",
+    "rule": "java:S2259",
+    "severity": "MAJOR",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileZipSlip.java",
+    "project": "Webgoat",
+    "line": 58,
+    "hash": "cdabd87c8ea59d99c4a8e73c1b01509a",
+    "textRange": {
+      "startLine": 58,
+      "endLine": 58,
+      "startOffset": 9,
+      "endOffset": 47
+    },
+    "flows": [
+      {
+        "locations": [
+          {
+            "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileZipSlip.java",
+            "textRange": {
+              "startLine": 58,
+              "endLine": 58,
+              "startOffset": 9,
+              "endOffset": 47
+            },
+            "msg": "Result of 'getOriginalFilename()' is dereferenced.",
+            "msgFormattings": []
+          },
+          {
+            "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileZipSlip.java",
+            "textRange": {
+              "startLine": 58,
+              "endLine": 58,
+              "startOffset": 9,
+              "endOffset": 35
+            },
+            "msg": "'getOriginalFilename()' can return null.",
+            "msgFormattings": []
+          }
+        ]
+      }
+    ],
+    "status": "OPEN",
+    "message": "A \"NullPointerException\" could be thrown; \"getOriginalFilename()\" can return null.",
+    "effort": "10min",
+    "debt": "10min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe"
+    ],
+    "creationDate": "2021-05-23T19:18:56+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2021 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.pathtraversal;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\nimport static org.springframework.http.MediaType.ALL_VALUE;\nimport static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;\n\nimport java.io.File;\nimport java.io.IOException;\nimport java.io.InputStream;\nimport java.nio.file.Files;\nimport java.nio.file.StandardCopyOption;\nimport java.util.Arrays;\nimport java.util.Enumeration;\nimport java.util.zip.ZipEntry;\nimport java.util.zip.ZipFile;\nimport lombok.SneakyThrows;\nimport lombok.extern.slf4j.Slf4j;\nimport org.owasp.webgoat.container.CurrentUsername;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.util.FileCopyUtils;\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.PathVariable;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\nimport org.springframework.web.multipart.MultipartFile;\n\n@RestController\n@AssignmentHints({\n  \"path-traversal-zip-slip.hint1\",\n  \"path-traversal-zip-slip.hint2\",\n  \"path-traversal-zip-slip.hint3\",\n  \"path-traversal-zip-slip.hint4\"\n})\n@Slf4j\npublic class ProfileZipSlip extends ProfileUploadBase {\n\n  public ProfileZipSlip(@Value(\"${webgoat.server.directory}\") String webGoatHomeDirectory) {\n    super(webGoatHomeDirectory);\n  }\n\n  @PostMapping(\n      value = \"/PathTraversal/zip-slip\",\n      consumes = ALL_VALUE,\n      produces = APPLICATION_JSON_VALUE)\n  @ResponseBody\n  public AttackResult uploadFileHandler(\n      @RequestParam(\"uploadedFileZipSlip\") MultipartFile file, @CurrentUsername String username) {\n    if (!file.getOriginalFilename().toLowerCase().endsWith(\".zip\")) {\n      return failed(this).feedback(\"path-traversal-zip-slip.no-zip\").build();\n    } else {\n      return processZipUpload(file, username);\n    }\n  }\n\n  @SneakyThrows\n  private AttackResult processZipUpload(MultipartFile file, String username) {\n    var tmpZipDirectory = Files.createTempDirectory(username);\n    cleanupAndCreateDirectoryForUser(username);\n    var currentImage = getProfilePictureAsBase64(username);\n\n    try {\n      var uploadedZipFile = tmpZipDirectory.resolve(file.getOriginalFilename());\n      FileCopyUtils.copy(file.getBytes(), uploadedZipFile.toFile());\n\n      ZipFile zip = new ZipFile(uploadedZipFile.toFile());\n      Enumeration<? extends ZipEntry> entries = zip.entries();\n      while (entries.hasMoreElements()) {\n        ZipEntry e = entries.nextElement();\n        File f = new File(tmpZipDirectory.toFile(), e.getName());\n        InputStream is = zip.getInputStream(e);\n        Files.copy(is, f.toPath(), StandardCopyOption.REPLACE_EXISTING);\n      }\n\n      return isSolved(currentImage, getProfilePictureAsBase64(username));\n    } catch (IOException e) {\n      return failed(this).output(e.getMessage()).build();\n    }\n  }\n\n  private AttackResult isSolved(byte[] currentImage, byte[] newImage) {\n    if (Arrays.equals(currentImage, newImage)) {\n      return failed(this).output(\"path-traversal-zip-slip.extracted\").build();\n    }\n    return success(this).output(\"path-traversal-zip-slip.extracted\").build();\n  }\n\n  @GetMapping(\"/PathTraversal/zip-slip/\")\n  @ResponseBody\n  public ResponseEntity<?> getProfilePicture(@CurrentUsername String username) {\n    return super.getProfilePicture(username);\n  }\n\n  @GetMapping(\"/PathTraversal/zip-slip/profile-image/{username}\")\n  @ResponseBody\n  public ResponseEntity<?> getProfileImage(@PathVariable String username) {\n    return ResponseEntity.notFound().build();\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqm7EbSzyy1FvEfL",
+    "rule": "java:S899",
+    "severity": "MINOR",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileUploadBase.java",
+    "project": "Webgoat",
+    "line": 52,
+    "hash": "8861a09254c56a57d117c5c2e42a7068",
+    "textRange": {
+      "startLine": 52,
+      "endLine": 52,
+      "startOffset": 6,
+      "endOffset": 35
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Do something with the \"boolean\" value returned by \"createNewFile\".",
+    "effort": "15min",
+    "debt": "15min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "error-handling"
+    ],
+    "creationDate": "2020-03-10T07:03:48+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2020 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.pathtraversal;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.informationMessage;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.io.File;\nimport java.io.FileInputStream;\nimport java.io.IOException;\nimport java.nio.file.Files;\nimport java.util.Arrays;\nimport java.util.Base64;\nimport java.util.List;\nimport lombok.Getter;\nimport lombok.SneakyThrows;\nimport org.apache.commons.io.FilenameUtils;\nimport org.owasp.webgoat.container.CurrentUsername;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.http.MediaType;\nimport org.springframework.http.ResponseEntity;\nimport org.springframework.util.FileCopyUtils;\nimport org.springframework.util.FileSystemUtils;\nimport org.springframework.util.StringUtils;\nimport org.springframework.web.multipart.MultipartFile;\n\n@Getter\npublic class ProfileUploadBase implements AssignmentEndpoint {\n\n  private final String webGoatHomeDirectory;\n\n  public ProfileUploadBase(String webGoatHomeDirectory) {\n    this.webGoatHomeDirectory = webGoatHomeDirectory;\n  }\n\n  protected AttackResult execute(MultipartFile file, String fullName, String username) {\n    if (file.isEmpty()) {\n      return failed(this).feedback(\"path-traversal-profile-empty-file\").build();\n    }\n    if (StringUtils.isEmpty(fullName)) {\n      return failed(this).feedback(\"path-traversal-profile-empty-name\").build();\n    }\n\n    File uploadDirectory = cleanupAndCreateDirectoryForUser(username);\n\n    try {\n      var uploadedFile = new File(uploadDirectory, fullName);\n      uploadedFile.createNewFile();\n      FileCopyUtils.copy(file.getBytes(), uploadedFile);\n\n      if (attemptWasMade(uploadDirectory, uploadedFile)) {\n        return solvedIt(uploadedFile);\n      }\n      return informationMessage(this)\n          .feedback(\"path-traversal-profile-updated\")\n          .feedbackArgs(uploadedFile.getAbsoluteFile())\n          .build();\n\n    } catch (IOException e) {\n      return failed(this).output(e.getMessage()).build();\n    }\n  }\n\n  @SneakyThrows\n  protected File cleanupAndCreateDirectoryForUser(String username) {\n    var uploadDirectory = new File(this.webGoatHomeDirectory, \"/PathTraversal/\" + username);\n    if (uploadDirectory.exists()) {\n      FileSystemUtils.deleteRecursively(uploadDirectory);\n    }\n    Files.createDirectories(uploadDirectory.toPath());\n    return uploadDirectory;\n  }\n\n  private boolean attemptWasMade(File expectedUploadDirectory, File uploadedFile)\n      throws IOException {\n    return !expectedUploadDirectory\n        .getCanonicalPath()\n        .equals(uploadedFile.getParentFile().getCanonicalPath());\n  }\n\n  private AttackResult solvedIt(File uploadedFile) throws IOException {\n    if (uploadedFile.getCanonicalFile().getParentFile().getName().endsWith(\"PathTraversal\")) {\n      return success(this).build();\n    }\n    return failed(this)\n        .attemptWasMade()\n        .feedback(\"path-traversal-profile-attempt\")\n        .feedbackArgs(uploadedFile.getCanonicalPath())\n        .build();\n  }\n\n  public ResponseEntity<?> getProfilePicture(@CurrentUsername String username) {\n    return ResponseEntity.ok()\n        .contentType(MediaType.parseMediaType(MediaType.IMAGE_JPEG_VALUE))\n        .body(getProfilePictureAsBase64(username));\n  }\n\n  protected byte[] getProfilePictureAsBase64(String username) {\n    var profilePictureDirectory = new File(this.webGoatHomeDirectory, \"/PathTraversal/\" + username);\n    var profileDirectoryFiles = profilePictureDirectory.listFiles();\n\n    if (profileDirectoryFiles != null && profileDirectoryFiles.length > 0) {\n      return Arrays.stream(profileDirectoryFiles)\n          .filter(file -> FilenameUtils.isExtension(file.getName(), List.of(\"jpg\", \"png\")))\n          .findFirst()\n          .map(\n              file -> {\n                try (var inputStream = new FileInputStream(profileDirectoryFiles[0])) {\n                  return Base64.getEncoder().encode(FileCopyUtils.copyToByteArray(inputStream));\n                } catch (IOException e) {\n                  return defaultImage();\n                }\n              })\n          .orElse(defaultImage());\n    } else {\n      return defaultImage();\n    }\n  }\n\n  @SneakyThrows\n  protected byte[] defaultImage() {\n    var inputStream = getClass().getResourceAsStream(\"/images/account.png\");\n    return Base64.getEncoder().encode(FileCopyUtils.copyToByteArray(inputStream));\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqjKEbSzyy1FvEae",
+    "rule": "java:S2119",
+    "severity": "CRITICAL",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/cryptography/HashingAssignment.java",
+    "project": "Webgoat",
+    "line": 37,
+    "hash": "fed392fd7d00d84b18c4c3be25234dc4",
+    "textRange": {
+      "startLine": 37,
+      "endLine": 37,
+      "startOffset": 34,
+      "endOffset": 40
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Save and re-use this \"Random\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "rene@zubcevic.com",
+    "tags": [
+      "owasp-a6"
+    ],
+    "creationDate": "2019-11-23T20:52:14+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2019 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.cryptography;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport jakarta.servlet.http.HttpServletRequest;\nimport java.security.MessageDigest;\nimport java.security.NoSuchAlgorithmException;\nimport java.util.Random;\nimport javax.xml.bind.DatatypeConverter;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.http.MediaType;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints({\"crypto-hashing.hints.1\", \"crypto-hashing.hints.2\"})\npublic class HashingAssignment implements AssignmentEndpoint {\n  public static final String[] SECRETS = {\"secret\", \"admin\", \"password\", \"123456\", \"passw0rd\"};\n\n  @RequestMapping(path = \"/crypto/hashing/md5\", produces = MediaType.TEXT_HTML_VALUE)\n  @ResponseBody\n  public String getMd5(HttpServletRequest request) throws NoSuchAlgorithmException {\n\n    String md5Hash = (String) request.getSession().getAttribute(\"md5Hash\");\n    if (md5Hash == null) {\n\n      String secret = SECRETS[new Random().nextInt(SECRETS.length)];\n\n      MessageDigest md = MessageDigest.getInstance(\"MD5\");\n      md.update(secret.getBytes());\n      byte[] digest = md.digest();\n      md5Hash = DatatypeConverter.printHexBinary(digest).toUpperCase();\n      request.getSession().setAttribute(\"md5Hash\", md5Hash);\n      request.getSession().setAttribute(\"md5Secret\", secret);\n    }\n    return md5Hash;\n  }\n\n  @RequestMapping(path = \"/crypto/hashing/sha256\", produces = MediaType.TEXT_HTML_VALUE)\n  @ResponseBody\n  public String getSha256(HttpServletRequest request) throws NoSuchAlgorithmException {\n\n    String sha256 = (String) request.getSession().getAttribute(\"sha256\");\n    if (sha256 == null) {\n      String secret = SECRETS[new Random().nextInt(SECRETS.length)];\n      sha256 = getHash(secret, \"SHA-256\");\n      request.getSession().setAttribute(\"sha256Hash\", sha256);\n      request.getSession().setAttribute(\"sha256Secret\", secret);\n    }\n    return sha256;\n  }\n\n  @PostMapping(\"/crypto/hashing\")\n  @ResponseBody\n  public AttackResult completed(\n      HttpServletRequest request,\n      @RequestParam String answer_pwd1,\n      @RequestParam String answer_pwd2) {\n\n    String md5Secret = (String) request.getSession().getAttribute(\"md5Secret\");\n    String sha256Secret = (String) request.getSession().getAttribute(\"sha256Secret\");\n\n    if (answer_pwd1 != null && answer_pwd2 != null) {\n      if (answer_pwd1.equals(md5Secret) && answer_pwd2.equals(sha256Secret)) {\n        return success(this).feedback(\"crypto-hashing.success\").build();\n      } else if (answer_pwd1.equals(md5Secret) || answer_pwd2.equals(sha256Secret)) {\n        return failed(this).feedback(\"crypto-hashing.oneok\").build();\n      }\n    }\n    return failed(this).feedback(\"crypto-hashing.empty\").build();\n  }\n\n  public static String getHash(String secret, String algorithm) throws NoSuchAlgorithmException {\n    MessageDigest md = MessageDigest.getInstance(algorithm);\n    md.update(secret.getBytes());\n    byte[] digest = md.digest();\n    return DatatypeConverter.printHexBinary(digest).toUpperCase();\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqjKEbSzyy1FvEah",
+    "rule": "java:S2119",
+    "severity": "CRITICAL",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/cryptography/HashingAssignment.java",
+    "project": "Webgoat",
+    "line": 55,
+    "hash": "fed392fd7d00d84b18c4c3be25234dc4",
+    "textRange": {
+      "startLine": 55,
+      "endLine": 55,
+      "startOffset": 34,
+      "endOffset": 40
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Save and re-use this \"Random\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "rene@zubcevic.com",
+    "tags": [
+      "owasp-a6"
+    ],
+    "creationDate": "2019-11-23T20:52:14+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2019 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.cryptography;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport jakarta.servlet.http.HttpServletRequest;\nimport java.security.MessageDigest;\nimport java.security.NoSuchAlgorithmException;\nimport java.util.Random;\nimport javax.xml.bind.DatatypeConverter;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.http.MediaType;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints({\"crypto-hashing.hints.1\", \"crypto-hashing.hints.2\"})\npublic class HashingAssignment implements AssignmentEndpoint {\n  public static final String[] SECRETS = {\"secret\", \"admin\", \"password\", \"123456\", \"passw0rd\"};\n\n  @RequestMapping(path = \"/crypto/hashing/md5\", produces = MediaType.TEXT_HTML_VALUE)\n  @ResponseBody\n  public String getMd5(HttpServletRequest request) throws NoSuchAlgorithmException {\n\n    String md5Hash = (String) request.getSession().getAttribute(\"md5Hash\");\n    if (md5Hash == null) {\n\n      String secret = SECRETS[new Random().nextInt(SECRETS.length)];\n\n      MessageDigest md = MessageDigest.getInstance(\"MD5\");\n      md.update(secret.getBytes());\n      byte[] digest = md.digest();\n      md5Hash = DatatypeConverter.printHexBinary(digest).toUpperCase();\n      request.getSession().setAttribute(\"md5Hash\", md5Hash);\n      request.getSession().setAttribute(\"md5Secret\", secret);\n    }\n    return md5Hash;\n  }\n\n  @RequestMapping(path = \"/crypto/hashing/sha256\", produces = MediaType.TEXT_HTML_VALUE)\n  @ResponseBody\n  public String getSha256(HttpServletRequest request) throws NoSuchAlgorithmException {\n\n    String sha256 = (String) request.getSession().getAttribute(\"sha256\");\n    if (sha256 == null) {\n      String secret = SECRETS[new Random().nextInt(SECRETS.length)];\n      sha256 = getHash(secret, \"SHA-256\");\n      request.getSession().setAttribute(\"sha256Hash\", sha256);\n      request.getSession().setAttribute(\"sha256Secret\", secret);\n    }\n    return sha256;\n  }\n\n  @PostMapping(\"/crypto/hashing\")\n  @ResponseBody\n  public AttackResult completed(\n      HttpServletRequest request,\n      @RequestParam String answer_pwd1,\n      @RequestParam String answer_pwd2) {\n\n    String md5Secret = (String) request.getSession().getAttribute(\"md5Secret\");\n    String sha256Secret = (String) request.getSession().getAttribute(\"sha256Secret\");\n\n    if (answer_pwd1 != null && answer_pwd2 != null) {\n      if (answer_pwd1.equals(md5Secret) && answer_pwd2.equals(sha256Secret)) {\n        return success(this).feedback(\"crypto-hashing.success\").build();\n      } else if (answer_pwd1.equals(md5Secret) || answer_pwd2.equals(sha256Secret)) {\n        return failed(this).feedback(\"crypto-hashing.oneok\").build();\n      }\n    }\n    return failed(this).feedback(\"crypto-hashing.empty\").build();\n  }\n\n  public static String getHash(String secret, String algorithm) throws NoSuchAlgorithmException {\n    MessageDigest md = MessageDigest.getInstance(algorithm);\n    md.update(secret.getBytes());\n    byte[] digest = md.digest();\n    return DatatypeConverter.printHexBinary(digest).toUpperCase();\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqkoEbSzyy1FvEbo",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson2.java",
+    "project": "Webgoat",
+    "line": 48,
+    "hash": "bd946ebf97c57467eb5b410e6bbbd0ae",
+    "textRange": {
+      "startLine": 48,
+      "endLine": 48,
+      "startOffset": 28,
+      "endOffset": 97
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2019-10-30T07:28:14+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2014 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.introduction;\n\nimport static java.sql.ResultSet.CONCUR_READ_ONLY;\nimport static java.sql.ResultSet.TYPE_SCROLL_INSENSITIVE;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlStringInjectionHint2-1\",\n      \"SqlStringInjectionHint2-2\",\n      \"SqlStringInjectionHint2-3\",\n      \"SqlStringInjectionHint2-4\"\n    })\npublic class SqlInjectionLesson2 implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson2(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjection/attack2\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String query) {\n    return injectableQuery(query);\n  }\n\n  protected AttackResult injectableQuery(String query) {\n    try (var connection = dataSource.getConnection()) {\n      Statement statement = connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY);\n      ResultSet results = statement.executeQuery(query);\n      StringBuilder output = new StringBuilder();\n\n      results.first();\n\n      if (results.getString(\"department\").equals(\"Marketing\")) {\n        output.append(\"<span class='feedback-positive'>\" + query + \"</span>\");\n        output.append(SqlInjectionLesson8.generateTable(results));\n        return success(this).feedback(\"sql-injection.2.success\").output(output.toString()).build();\n      } else {\n        return failed(this).feedback(\"sql-injection.2.failed\").output(output.toString()).build();\n      }\n    } catch (SQLException sqle) {\n      return failed(this).feedback(\"sql-injection.2.failed\").output(sqle.getMessage()).build();\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqk2EbSzyy1FvEb2",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson8.java",
+    "project": "Webgoat",
+    "line": 141,
+    "hash": "19055d29ee8e473a082245d08086501c",
+    "textRange": {
+      "startLine": 141,
+      "endLine": 141,
+      "startOffset": 28,
+      "endOffset": 95
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2019-10-30T07:28:14+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2016 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.introduction;\n\nimport static java.sql.ResultSet.CONCUR_UPDATABLE;\nimport static java.sql.ResultSet.TYPE_SCROLL_SENSITIVE;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.sql.*;\nimport java.text.SimpleDateFormat;\nimport java.util.Calendar;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlStringInjectionHint.8.1\",\n      \"SqlStringInjectionHint.8.2\",\n      \"SqlStringInjectionHint.8.3\",\n      \"SqlStringInjectionHint.8.4\",\n      \"SqlStringInjectionHint.8.5\"\n    })\npublic class SqlInjectionLesson8 implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson8(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjection/attack8\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String name, @RequestParam String auth_tan) {\n    return injectableQueryConfidentiality(name, auth_tan);\n  }\n\n  protected AttackResult injectableQueryConfidentiality(String name, String auth_tan) {\n    StringBuilder output = new StringBuilder();\n    String query =\n        \"SELECT * FROM employees WHERE last_name = '\"\n            + name\n            + \"' AND auth_tan = '\"\n            + auth_tan\n            + \"'\";\n\n    try (Connection connection = dataSource.getConnection()) {\n      try {\n        Statement statement =\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE);\n        log(connection, query);\n        ResultSet results = statement.executeQuery(query);\n\n        if (results.getStatement() != null) {\n          if (results.first()) {\n            output.append(generateTable(results));\n            results.last();\n\n            if (results.getRow() > 1) {\n              // more than one record, the user succeeded\n              return success(this)\n                  .feedback(\"sql-injection.8.success\")\n                  .output(output.toString())\n                  .build();\n            } else {\n              // only one record\n              return failed(this).feedback(\"sql-injection.8.one\").output(output.toString()).build();\n            }\n\n          } else {\n            // no results\n            return failed(this).feedback(\"sql-injection.8.no.results\").build();\n          }\n        } else {\n          return failed(this).build();\n        }\n      } catch (SQLException e) {\n        return failed(this)\n            .output(\"<br><span class='feedback-negative'>\" + e.getMessage() + \"</span>\")\n            .build();\n      }\n\n    } catch (Exception e) {\n      return failed(this)\n          .output(\"<br><span class='feedback-negative'>\" + e.getMessage() + \"</span>\")\n          .build();\n    }\n  }\n\n  public static String generateTable(ResultSet results) throws SQLException {\n    ResultSetMetaData resultsMetaData = results.getMetaData();\n    int numColumns = resultsMetaData.getColumnCount();\n    results.beforeFirst();\n    StringBuilder table = new StringBuilder();\n    table.append(\"<table>\");\n\n    if (results.next()) {\n      table.append(\"<tr>\");\n      for (int i = 1; i < (numColumns + 1); i++) {\n        table.append(\"<th>\" + resultsMetaData.getColumnName(i) + \"</th>\");\n      }\n      table.append(\"</tr>\");\n\n      results.beforeFirst();\n      while (results.next()) {\n        table.append(\"<tr>\");\n        for (int i = 1; i < (numColumns + 1); i++) {\n          table.append(\"<td>\" + results.getString(i) + \"</td>\");\n        }\n        table.append(\"</tr>\");\n      }\n\n    } else {\n      table.append(\"Query Successful; however no data was returned from this query.\");\n    }\n\n    table.append(\"</table>\");\n    return (table.toString());\n  }\n\n  public static void log(Connection connection, String action) {\n    action = action.replace('\\'', '\"');\n    Calendar cal = Calendar.getInstance();\n    SimpleDateFormat sdf = new SimpleDateFormat(\"yyyy-MM-dd HH:mm:ss\");\n    String time = sdf.format(cal.getTime());\n\n    String logQuery =\n        \"INSERT INTO access_log (time, action) VALUES ('\" + time + \"', '\" + action + \"')\";\n\n    try {\n      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n      statement.executeUpdate(logQuery);\n    } catch (SQLException e) {\n      System.err.println(e.getMessage());\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqkqEbSzyy1FvEbs",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson9.java",
+    "project": "Webgoat",
+    "line": 63,
+    "hash": "19055d29ee8e473a082245d08086501c",
+    "textRange": {
+      "startLine": 63,
+      "endLine": 63,
+      "startOffset": 28,
+      "endOffset": 95
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2019-10-30T07:28:14+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2018 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.introduction;\n\nimport static org.hsqldb.jdbc.JDBCResultSet.CONCUR_UPDATABLE;\nimport static org.hsqldb.jdbc.JDBCResultSet.TYPE_SCROLL_SENSITIVE;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\n\nimport java.sql.Connection;\nimport java.sql.ResultSet;\nimport java.sql.SQLException;\nimport java.sql.Statement;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlStringInjectionHint.9.1\",\n      \"SqlStringInjectionHint.9.2\",\n      \"SqlStringInjectionHint.9.3\",\n      \"SqlStringInjectionHint.9.4\",\n      \"SqlStringInjectionHint.9.5\"\n    })\npublic class SqlInjectionLesson9 implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionLesson9(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PostMapping(\"/SqlInjection/attack9\")\n  @ResponseBody\n  public AttackResult completed(@RequestParam String name, @RequestParam String auth_tan) {\n    return injectableQueryIntegrity(name, auth_tan);\n  }\n\n  protected AttackResult injectableQueryIntegrity(String name, String auth_tan) {\n    StringBuilder output = new StringBuilder();\n    String queryInjection =\n        \"SELECT * FROM employees WHERE last_name = '\"\n            + name\n            + \"' AND auth_tan = '\"\n            + auth_tan\n            + \"'\";\n    try (Connection connection = dataSource.getConnection()) {\n      // V2019_09_26_7__employees.sql\n      int oldMaxSalary = this.getMaxSalary(connection);\n      int oldSumSalariesOfOtherEmployees = this.getSumSalariesOfOtherEmployees(connection);\n      // begin transaction\n      connection.setAutoCommit(false);\n      // do injectable query\n      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n      SqlInjectionLesson8.log(connection, queryInjection);\n      statement.execute(queryInjection);\n      // check new sum of salaries other employees and new salaries of John\n      int newJohnSalary = this.getJohnSalary(connection);\n      int newSumSalariesOfOtherEmployees = this.getSumSalariesOfOtherEmployees(connection);\n      if (newJohnSalary > oldMaxSalary\n          && newSumSalariesOfOtherEmployees == oldSumSalariesOfOtherEmployees) {\n        // success commit\n        connection.commit(); // need execute not executeQuery\n        connection.setAutoCommit(true);\n        output.append(\n            SqlInjectionLesson8.generateTable(this.getEmployeesDataOrderBySalaryDesc(connection)));\n        return success(this).feedback(\"sql-injection.9.success\").output(output.toString()).build();\n      }\n      // failed roolback\n      connection.rollback();\n      return failed(this)\n          .feedback(\"sql-injection.9.one\")\n          .output(\n              SqlInjectionLesson8.generateTable(this.getEmployeesDataOrderBySalaryDesc(connection)))\n          .build();\n    } catch (SQLException e) {\n      return failed(this)\n          .output(\"<br><span class='feedback-negative'>\" + e.getMessage() + \"</span>\")\n          .build();\n    }\n  }\n\n  private int getSqlInt(Connection connection, String query) throws SQLException {\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n    ResultSet results = statement.executeQuery(query);\n    results.first();\n    return results.getInt(1);\n  }\n\n  private int getMaxSalary(Connection connection) throws SQLException {\n    String query = \"SELECT max(salary) FROM employees\";\n    return this.getSqlInt(connection, query);\n  }\n\n  private int getSumSalariesOfOtherEmployees(Connection connection) throws SQLException {\n    String query = \"SELECT sum(salary) FROM employees WHERE auth_tan != '3SL99A'\";\n    return this.getSqlInt(connection, query);\n  }\n\n  private int getJohnSalary(Connection connection) throws SQLException {\n    String query = \"SELECT salary FROM employees WHERE auth_tan = '3SL99A'\";\n    return this.getSqlInt(connection, query);\n  }\n\n  private ResultSet getEmployeesDataOrderBySalaryDesc(Connection connection) throws SQLException {\n    String query = \"SELECT * FROM employees ORDER BY salary DESC\";\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n    return statement.executeQuery(query);\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqnaEbSzyy1FvEfl",
+    "rule": "java:S2119",
+    "severity": "CRITICAL",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/csrf/CSRFGetFlag.java",
+    "project": "Webgoat",
+    "line": 45,
+    "hash": "7a9e6ba0d8f1aa375d2562e991e4ba99",
+    "textRange": {
+      "startLine": 45,
+      "endLine": 45,
+      "startOffset": 28,
+      "endOffset": 34
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Save and re-use this \"Random\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "owasp-a6"
+    ],
+    "creationDate": "2018-05-27T18:37:44+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.csrf;\n\nimport jakarta.servlet.http.HttpServletRequest;\nimport java.util.HashMap;\nimport java.util.Map;\nimport java.util.Random;\nimport org.owasp.webgoat.container.i18n.PluginMessages;\nimport org.owasp.webgoat.container.session.LessonSession;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n/** Created by jason on 9/30/17. */\n@RestController\npublic class CSRFGetFlag {\n\n  @Autowired LessonSession userSessionData;\n  @Autowired private PluginMessages pluginMessages;\n\n  @PostMapping(\n      path = \"/csrf/basic-get-flag\",\n      produces = {\"application/json\"})\n  @ResponseBody\n  public Map<String, Object> invoke(HttpServletRequest req) {\n\n    Map<String, Object> response = new HashMap<>();\n\n    String host = (req.getHeader(\"host\") == null) ? \"NULL\" : req.getHeader(\"host\");\n    String referer = (req.getHeader(\"referer\") == null) ? \"NULL\" : req.getHeader(\"referer\");\n    String[] refererArr = referer.split(\"/\");\n\n    if (referer.equals(\"NULL\")) {\n      if (\"true\".equals(req.getParameter(\"csrf\"))) {\n        Random random = new Random();\n        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-null-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      } else {\n        Random random = new Random();\n        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-other-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      }\n    } else if (refererArr[2].equals(host)) {\n      response.put(\"success\", false);\n      response.put(\"message\", \"Appears the request came from the original host\");\n      response.put(\"flag\", null);\n    } else {\n      Random random = new Random();\n      userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n      response.put(\"success\", true);\n      response.put(\"message\", pluginMessages.getMessage(\"csrf-get-other-referer.success\"));\n      response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n    }\n\n    return response;\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqnaEbSzyy1FvEfj",
+    "rule": "java:S2119",
+    "severity": "CRITICAL",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/csrf/CSRFGetFlag.java",
+    "project": "Webgoat",
+    "line": 39,
+    "hash": "7a9e6ba0d8f1aa375d2562e991e4ba99",
+    "textRange": {
+      "startLine": 39,
+      "endLine": 39,
+      "startOffset": 28,
+      "endOffset": 34
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Save and re-use this \"Random\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "jason.white@owasp.org",
+    "tags": [
+      "owasp-a6"
+    ],
+    "creationDate": "2017-10-13T00:17:48+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.csrf;\n\nimport jakarta.servlet.http.HttpServletRequest;\nimport java.util.HashMap;\nimport java.util.Map;\nimport java.util.Random;\nimport org.owasp.webgoat.container.i18n.PluginMessages;\nimport org.owasp.webgoat.container.session.LessonSession;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n/** Created by jason on 9/30/17. */\n@RestController\npublic class CSRFGetFlag {\n\n  @Autowired LessonSession userSessionData;\n  @Autowired private PluginMessages pluginMessages;\n\n  @PostMapping(\n      path = \"/csrf/basic-get-flag\",\n      produces = {\"application/json\"})\n  @ResponseBody\n  public Map<String, Object> invoke(HttpServletRequest req) {\n\n    Map<String, Object> response = new HashMap<>();\n\n    String host = (req.getHeader(\"host\") == null) ? \"NULL\" : req.getHeader(\"host\");\n    String referer = (req.getHeader(\"referer\") == null) ? \"NULL\" : req.getHeader(\"referer\");\n    String[] refererArr = referer.split(\"/\");\n\n    if (referer.equals(\"NULL\")) {\n      if (\"true\".equals(req.getParameter(\"csrf\"))) {\n        Random random = new Random();\n        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-null-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      } else {\n        Random random = new Random();\n        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-other-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      }\n    } else if (refererArr[2].equals(host)) {\n      response.put(\"success\", false);\n      response.put(\"message\", \"Appears the request came from the original host\");\n      response.put(\"flag\", null);\n    } else {\n      Random random = new Random();\n      userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n      response.put(\"success\", true);\n      response.put(\"message\", pluginMessages.getMessage(\"csrf-get-other-referer.success\"));\n      response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n    }\n\n    return response;\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqnaEbSzyy1FvEfn",
+    "rule": "java:S2119",
+    "severity": "CRITICAL",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/csrf/CSRFGetFlag.java",
+    "project": "Webgoat",
+    "line": 56,
+    "hash": "7a9e6ba0d8f1aa375d2562e991e4ba99",
+    "textRange": {
+      "startLine": 56,
+      "endLine": 56,
+      "startOffset": 26,
+      "endOffset": 32
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Save and re-use this \"Random\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "jason.white@owasp.org",
+    "tags": [
+      "owasp-a6"
+    ],
+    "creationDate": "2017-10-13T00:17:48+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.csrf;\n\nimport jakarta.servlet.http.HttpServletRequest;\nimport java.util.HashMap;\nimport java.util.Map;\nimport java.util.Random;\nimport org.owasp.webgoat.container.i18n.PluginMessages;\nimport org.owasp.webgoat.container.session.LessonSession;\nimport org.springframework.beans.factory.annotation.Autowired;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n/** Created by jason on 9/30/17. */\n@RestController\npublic class CSRFGetFlag {\n\n  @Autowired LessonSession userSessionData;\n  @Autowired private PluginMessages pluginMessages;\n\n  @PostMapping(\n      path = \"/csrf/basic-get-flag\",\n      produces = {\"application/json\"})\n  @ResponseBody\n  public Map<String, Object> invoke(HttpServletRequest req) {\n\n    Map<String, Object> response = new HashMap<>();\n\n    String host = (req.getHeader(\"host\") == null) ? \"NULL\" : req.getHeader(\"host\");\n    String referer = (req.getHeader(\"referer\") == null) ? \"NULL\" : req.getHeader(\"referer\");\n    String[] refererArr = referer.split(\"/\");\n\n    if (referer.equals(\"NULL\")) {\n      if (\"true\".equals(req.getParameter(\"csrf\"))) {\n        Random random = new Random();\n        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-null-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      } else {\n        Random random = new Random();\n        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-other-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      }\n    } else if (refererArr[2].equals(host)) {\n      response.put(\"success\", false);\n      response.put(\"message\", \"Appears the request came from the original host\");\n      response.put(\"flag\", null);\n    } else {\n      Random random = new Random();\n      userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n      response.put(\"success\", true);\n      response.put(\"message\", pluginMessages.getMessage(\"csrf-get-other-referer.success\"));\n      response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n    }\n\n    return response;\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqnYEbSzyy1FvEfd",
+    "rule": "java:S4973",
+    "severity": "MAJOR",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/csrf/ForgedReviews.java",
+    "project": "Webgoat",
+    "line": 96,
+    "hash": "80759d0df5fda0aba65ec0629946695b",
+    "textRange": {
+      "startLine": 96,
+      "endLine": 96,
+      "startOffset": 16,
+      "endOffset": 18
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Strings and Boxed types should be compared using \"equals()\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "jason.white@owasp.org",
+    "tags": [
+      "cert",
+      "cwe"
+    ],
+    "creationDate": "2017-10-13T00:17:48+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": true,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.csrf;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.success;\nimport static org.springframework.http.MediaType.ALL_VALUE;\n\nimport com.google.common.collect.Lists;\nimport jakarta.servlet.http.HttpServletRequest;\nimport java.time.LocalDateTime;\nimport java.time.format.DateTimeFormatter;\nimport java.util.ArrayList;\nimport java.util.Collection;\nimport java.util.HashMap;\nimport java.util.List;\nimport java.util.Map;\nimport org.owasp.webgoat.container.CurrentUsername;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.http.MediaType;\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints({\"csrf-review-hint1\", \"csrf-review-hint2\", \"csrf-review-hint3\"})\npublic class ForgedReviews implements AssignmentEndpoint {\n\n  private static DateTimeFormatter fmt = DateTimeFormatter.ofPattern(\"yyyy-MM-dd, HH:mm:ss\");\n\n  private static final Map<String, List<Review>> userReviews = new HashMap<>();\n  private static final List<Review> REVIEWS = new ArrayList<>();\n  private static final String weakAntiCSRF = \"2aa14227b9a13d0bede0388a7fba9aa9\";\n\n  static {\n    REVIEWS.add(\n        new Review(\"secUriTy\", LocalDateTime.now().format(fmt), \"This is like swiss cheese\", 0));\n    REVIEWS.add(new Review(\"webgoat\", LocalDateTime.now().format(fmt), \"It works, sorta\", 2));\n    REVIEWS.add(new Review(\"guest\", LocalDateTime.now().format(fmt), \"Best, App, Ever\", 5));\n    REVIEWS.add(\n        new Review(\n            \"guest\",\n            LocalDateTime.now().format(fmt),\n            \"This app is so insecure, I didn't even post this review, can you pull that off too?\",\n            1));\n  }\n\n  @GetMapping(\n      path = \"/csrf/review\",\n      produces = MediaType.APPLICATION_JSON_VALUE,\n      consumes = ALL_VALUE)\n  @ResponseBody\n  public Collection<Review> retrieveReviews(@CurrentUsername String username) {\n    Collection<Review> allReviews = Lists.newArrayList();\n    Collection<Review> newReviews = userReviews.get(username);\n    if (newReviews != null) {\n      allReviews.addAll(newReviews);\n    }\n\n    allReviews.addAll(REVIEWS);\n\n    return allReviews;\n  }\n\n  @PostMapping(\"/csrf/review\")\n  @ResponseBody\n  public AttackResult createNewReview(\n      String reviewText,\n      Integer stars,\n      String validateReq,\n      HttpServletRequest request,\n      @CurrentUsername String username) {\n    final String host = (request.getHeader(\"host\") == null) ? \"NULL\" : request.getHeader(\"host\");\n    final String referer =\n        (request.getHeader(\"referer\") == null) ? \"NULL\" : request.getHeader(\"referer\");\n    final String[] refererArr = referer.split(\"/\");\n\n    Review review = new Review();\n    review.setText(reviewText);\n    review.setDateTime(LocalDateTime.now().format(fmt));\n    review.setUser(username);\n    review.setStars(stars);\n    var reviews = userReviews.getOrDefault(username, new ArrayList<>());\n    reviews.add(review);\n    userReviews.put(username, reviews);\n    // short-circuit\n    if (validateReq == null || !validateReq.equals(weakAntiCSRF)) {\n      return failed(this).feedback(\"csrf-you-forgot-something\").build();\n    }\n    // we have the spoofed files\n    if (referer != \"NULL\" && refererArr[2].equals(host)) {\n      return failed(this).feedback(\"csrf-same-host\").build();\n    } else {\n      return success(this)\n          .feedback(\"csrf-review.success\")\n          .build(); // feedback(\"xss-stored-comment-failure\")\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqmTEbSzyy1FvEeq",
+    "rule": "java:S2119",
+    "severity": "CRITICAL",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge7/PasswordResetLink.java",
+    "project": "Webgoat",
+    "line": 15,
+    "hash": "7a9e6ba0d8f1aa375d2562e991e4ba99",
+    "textRange": {
+      "startLine": 15,
+      "endLine": 15,
+      "startOffset": 24,
+      "endOffset": 30
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Save and re-use this \"Random\".",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "owasp-a6"
+    ],
+    "creationDate": "2017-09-12T21:12:10+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.challenges.challenge7;\n\nimport java.util.Random;\n\n/**\n * WARNING: DO NOT CHANGE FILE WITHOUT CHANGING .git contents\n */\npublic class PasswordResetLink {\n\n  public String createPasswordReset(String username, String key) {\n    Random random = new Random();\n    if (username.equalsIgnoreCase(\"admin\")) {\n      // Admin has a fix reset link\n      random.setSeed(key.length());\n    }\n    return scramble(random, scramble(random, scramble(random, MD5.getHashString(username))));\n  }\n\n  public static String scramble(Random random, String inputString) {\n    char[] a = inputString.toCharArray();\n    for (int i = 0; i < a.length; i++) {\n      int j = random.nextInt(a.length);\n      char temp = a[i];\n      a[i] = a[j];\n      a[j] = temp;\n    }\n    return new String(a);\n  }\n\n  public static void main(String[] args) {\n    if (args == null || args.length != 2) {\n      System.out.println(\"Need a username and key\");\n      System.exit(1);\n    }\n    String username = args[0];\n    String key = args[1];\n    System.out.println(\"Generation password reset link for \" + username);\n    System.out.println(\n        \"Created password reset link: \"\n            + new PasswordResetLink().createPasswordReset(username, key));\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqn2EbSzyy1FvEf7",
+    "rule": "java:S899",
+    "severity": "MINOR",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/webwolf/FileServer.java",
+    "project": "Webgoat",
+    "line": 98,
+    "hash": "a6f47f48d1c61eb5d61dd897f6a485a7",
+    "textRange": {
+      "startLine": 98,
+      "endLine": 98,
+      "startOffset": 4,
+      "endOffset": 33
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Do something with the \"boolean\" value returned by \"delete\".",
+    "effort": "15min",
+    "debt": "15min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "error-handling"
+    ],
+    "creationDate": "2017-09-12T21:12:10+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.webwolf;\n\nimport static java.util.Comparator.comparing;\nimport static org.springframework.http.MediaType.ALL_VALUE;\n\nimport jakarta.servlet.http.HttpServletRequest;\nimport java.io.File;\nimport java.io.IOException;\nimport java.io.InputStream;\nimport java.nio.file.Files;\nimport java.nio.file.attribute.FileTime;\nimport java.time.ZonedDateTime;\nimport java.time.format.DateTimeFormatter;\nimport java.util.ArrayList;\nimport java.util.TimeZone;\nimport lombok.extern.slf4j.Slf4j;\nimport org.apache.commons.io.FileUtils;\nimport org.springframework.beans.factory.annotation.Value;\nimport org.springframework.http.MediaType;\nimport org.springframework.security.core.Authentication;\nimport org.springframework.stereotype.Controller;\nimport org.springframework.ui.ModelMap;\nimport org.springframework.web.bind.annotation.GetMapping;\nimport org.springframework.web.bind.annotation.PostMapping;\nimport org.springframework.web.bind.annotation.RequestMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.multipart.MultipartFile;\nimport org.springframework.web.servlet.ModelAndView;\nimport org.springframework.web.servlet.view.RedirectView;\n\n/** Controller for uploading a file */\n@Controller\n@Slf4j\npublic class FileServer {\n\n  private static final DateTimeFormatter dateTimeFormatter =\n      DateTimeFormatter.ofPattern(\"yyyy-MM-dd HH:mm:ss\");\n\n  @Value(\"${webwolf.fileserver.location}\")\n  private String fileLocation;\n\n  @Value(\"${server.address}\")\n  private String server;\n\n  @Value(\"${server.servlet.context-path}\")\n  private String contextPath;\n\n  @Value(\"${server.port}\")\n  private int port;\n\n  @RequestMapping(\n      path = \"/file-server-location\",\n      consumes = ALL_VALUE,\n      produces = MediaType.TEXT_PLAIN_VALUE)\n  @ResponseBody\n  public String getFileLocation() {\n    return fileLocation;\n  }\n\n  @PostMapping(value = \"/fileupload\")\n  public ModelAndView importFile(\n      @RequestParam(\"file\") MultipartFile multipartFile, Authentication authentication)\n      throws IOException {\n    var username = authentication.getName();\n    var destinationDir = new File(fileLocation, username);\n    destinationDir.mkdirs();\n    // DO NOT use multipartFile.transferTo(), see\n    // https://stackoverflow.com/questions/60336929/java-nio-file-nosuchfileexception-when-file-transferto-is-called\n    try (InputStream is = multipartFile.getInputStream()) {\n      var destinationFile = destinationDir.toPath().resolve(multipartFile.getOriginalFilename());\n      Files.deleteIfExists(destinationFile);\n      Files.copy(is, destinationFile);\n    }\n    log.debug(\"File saved to {}\", new File(destinationDir, multipartFile.getOriginalFilename()));\n\n    return new ModelAndView(\n        new RedirectView(\"files\", true),\n        new ModelMap().addAttribute(\"uploadSuccess\", \"File uploaded successful\"));\n  }\n\n  @GetMapping(value = \"/files\")\n  public ModelAndView getFiles(\n      HttpServletRequest request, Authentication authentication, TimeZone timezone) {\n    String username = (null != authentication) ? authentication.getName() : \"anonymous\";\n    File destinationDir = new File(fileLocation, username);\n\n    ModelAndView modelAndView = new ModelAndView();\n    modelAndView.setViewName(\"files\");\n    File changeIndicatorFile = new File(destinationDir, username + \"_changed\");\n    if (changeIndicatorFile.exists()) {\n      modelAndView.addObject(\"uploadSuccess\", request.getParameter(\"uploadSuccess\"));\n    }\n    changeIndicatorFile.delete();\n\n    record UploadedFile(String name, String size, String link, String creationTime) {}\n\n    var uploadedFiles = new ArrayList<UploadedFile>();\n    File[] files = destinationDir.listFiles(File::isFile);\n    if (files != null) {\n      for (File file : files) {\n        String size = FileUtils.byteCountToDisplaySize(file.length());\n        String link = String.format(\"files/%s/%s\", username, file.getName());\n        uploadedFiles.add(\n            new UploadedFile(file.getName(), size, link, getCreationTime(timezone, file)));\n      }\n    }\n\n    modelAndView.addObject(\n        \"files\",\n        uploadedFiles.stream().sorted(comparing(UploadedFile::creationTime).reversed()).toList());\n    modelAndView.addObject(\"webwolf_url\", \"http://\" + server + \":\" + port + contextPath);\n    return modelAndView;\n  }\n\n  private String getCreationTime(TimeZone timezone, File file) {\n    try {\n      FileTime creationTime = (FileTime) Files.getAttribute(file.toPath(), \"creationTime\");\n      ZonedDateTime zonedDateTime = creationTime.toInstant().atZone(timezone.toZoneId());\n      return dateTimeFormatter.format(zonedDateTime);\n    } catch (IOException e) {\n      return \"unknown\";\n    }\n  }\n}\n"
+  },
+  {
+    "key": "AZvcoqklEbSzyy1FvEbh",
+    "rule": "java:S2095",
+    "severity": "BLOCKER",
+    "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionChallenge.java",
+    "project": "Webgoat",
+    "line": 56,
+    "hash": "603877b5b048d26c115200c44a6416f2",
+    "textRange": {
+      "startLine": 56,
+      "endLine": 56,
+      "startOffset": 30,
+      "endOffset": 58
+    },
+    "flows": [],
+    "status": "OPEN",
+    "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+    "effort": "5min",
+    "debt": "5min",
+    "author": "nanne.baars@owasp.org",
+    "tags": [
+      "cert",
+      "cwe",
+      "denial-of-service",
+      "leak"
+    ],
+    "creationDate": "2017-06-15T17:08:19+0000",
+    "updateDate": "2026-01-20T18:19:54+0000",
+    "type": "BUG",
+    "scope": "MAIN",
+    "quickFixAvailable": false,
+    "messageFormattings": [],
+    "full_code": "/*\n * SPDX-FileCopyrightText: Copyright \u00a9 2017 WebGoat authors\n * SPDX-License-Identifier: GPL-2.0-or-later\n */\npackage org.owasp.webgoat.lessons.sqlinjection.advanced;\n\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.failed;\nimport static org.owasp.webgoat.container.assignments.AttackResultBuilder.informationMessage;\n\nimport java.sql.*;\nimport lombok.extern.slf4j.Slf4j;\nimport org.owasp.webgoat.container.LessonDataSource;\nimport org.owasp.webgoat.container.assignments.AssignmentEndpoint;\nimport org.owasp.webgoat.container.assignments.AssignmentHints;\nimport org.owasp.webgoat.container.assignments.AttackResult;\nimport org.springframework.util.StringUtils;\nimport org.springframework.web.bind.annotation.PutMapping;\nimport org.springframework.web.bind.annotation.RequestParam;\nimport org.springframework.web.bind.annotation.ResponseBody;\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\n@AssignmentHints(\n    value = {\n      \"SqlInjectionChallenge1\",\n      \"SqlInjectionChallenge2\",\n      \"SqlInjectionChallenge3\",\n      \"SqlInjectionChallenge4\",\n      \"SqlInjectionChallenge5\",\n      \"SqlInjectionChallenge6\",\n      \"SqlInjectionChallenge7\"\n    })\n@Slf4j\npublic class SqlInjectionChallenge implements AssignmentEndpoint {\n\n  private final LessonDataSource dataSource;\n\n  public SqlInjectionChallenge(LessonDataSource dataSource) {\n    this.dataSource = dataSource;\n  }\n\n  @PutMapping(\"/SqlInjectionAdvanced/register\")\n  // assignment path is bounded to class so we use different http method :-)\n  @ResponseBody\n  public AttackResult registerNewUser(\n      @RequestParam(\"username_reg\") String username,\n      @RequestParam(\"email_reg\") String email,\n      @RequestParam(\"password_reg\") String password) {\n    AttackResult attackResult = checkArguments(username, email, password);\n\n    if (attackResult == null) {\n\n      try (Connection connection = dataSource.getConnection()) {\n        String checkUserQuery =\n            \"select userid from sql_challenge_users where userid = '\" + username + \"'\";\n        Statement statement = connection.createStatement();\n        ResultSet resultSet = statement.executeQuery(checkUserQuery);\n\n        if (resultSet.next()) {\n          attackResult = failed(this).feedback(\"user.exists\").feedbackArgs(username).build();\n        } else {\n          PreparedStatement preparedStatement =\n              connection.prepareStatement(\"INSERT INTO sql_challenge_users VALUES (?, ?, ?)\");\n          preparedStatement.setString(1, username);\n          preparedStatement.setString(2, email);\n          preparedStatement.setString(3, password);\n          preparedStatement.execute();\n          attackResult =\n              informationMessage(this).feedback(\"user.created\").feedbackArgs(username).build();\n        }\n      } catch (SQLException e) {\n        attackResult = failed(this).output(\"Something went wrong\").build();\n      }\n    }\n    return attackResult;\n  }\n\n  private AttackResult checkArguments(String username, String email, String password) {\n    if (StringUtils.isEmpty(username)\n        || StringUtils.isEmpty(email)\n        || StringUtils.isEmpty(password)) {\n      return failed(this).feedback(\"input.invalid\").build();\n    }\n    if (username.length() > 250 || email.length() > 30 || password.length() > 30) {\n      return failed(this).feedback(\"input.invalid\").build();\n    }\n    return null;\n  }\n}\n"
+  }
+]

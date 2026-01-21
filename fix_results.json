@@ -1,0 +1,674 @@
+{
+  "timestamp": "2026-01-22T00:02:23.808678",
+  "total": 35,
+  "fixed": 34,
+  "failed": 1,
+  "success_rate": "97.1%",
+  "results": [
+    {
+      "index": 1,
+      "rule": "java:S2175",
+      "file": "src/main/java/org/owasp/webgoat/lessons/xxe/CommentsCache.java",
+      "line": 91,
+      "message": "A \"Map<WebGoatUser, Comments>\" cannot contain a \"String\" in a \"WebGoatUser\" type.",
+      "status": "fixed",
+      "timestamp": "2026-01-21T23:59:30.100971",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2175\nMESSAGE: A \"Map<WebGoatUser, Comments>\" cannot contain a \"String\" in a \"WebGoatUser\" type.\n\nCONTEXT (showing surrounding code):\n```java\n    comment.setDateTime(LocalDateTime.now().format(fmt));\n    comment.setUser(user.getUsername());\n    if (visibleForAllUsers) {\n      comments.add(comment);\n    } else {\n      var comments = userComments.getOrDefault(user.getUsername(), new Comments());\n      comments.add(comment);\n      userComments.put(user, comments);\n    }\n  }\n\n```\n\nBUGGY SECTION (lines 91-91):\n```java\n      var comments = userComments.getOrDefault(user.getUsername(), new Comments());\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 91-91)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "      var comments = userComments.getOrDefault(user.getUsername(), new Comments());",
+        "context": "    comment.setDateTime(LocalDateTime.now().format(fmt));\n    comment.setUser(user.getUsername());\n    if (visibleForAllUsers) {\n      comments.add(comment);\n    } else {\n      var comments = userComments.getOrDefault(user.getUsername(), new Comments());\n      comments.add(comment);\n      userComments.put(user, comments);\n    }\n  }\n",
+        "raw_response": "```java\n      var comments = userComments.getOrDefault(user, new Comments());\n```\n\n",
+        "cleaned_response": "var comments = userComments.getOrDefault(user, new Comments());",
+        "validated_fix": "var comments = userComments.getOrDefault(user, new Comments());",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 2,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson9.java",
+      "line": 93,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-21T23:59:39.508916",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n          .build();\n    }\n  }\n\n  private int getSqlInt(Connection connection, String query) throws SQLException {\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n    ResultSet results = statement.executeQuery(query);\n    results.first();\n    return results.getInt(1);\n  }\n\n```\n\nBUGGY SECTION (lines 93-93):\n```java\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 93-93)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);",
+        "context": "          .build();\n    }\n  }\n\n  private int getSqlInt(Connection connection, String query) throws SQLException {\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n    ResultSet results = statement.executeQuery(query);\n    results.first();\n    return results.getInt(1);\n  }\n",
+        "raw_response": "```java\n    try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {\n```\n\n",
+        "cleaned_response": "try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {",
+        "validated_fix": "try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 3,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson9.java",
+      "line": 116,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-21T23:59:44.226211",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n    return this.getSqlInt(connection, query);\n  }\n\n  private ResultSet getEmployeesDataOrderBySalaryDesc(Connection connection) throws SQLException {\n    String query = \"SELECT * FROM employees ORDER BY salary DESC\";\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n    return statement.executeQuery(query);\n  }\n}\n\n```\n\nBUGGY SECTION (lines 116-116):\n```java\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 116-116)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);",
+        "context": "    return this.getSqlInt(connection, query);\n  }\n\n  private ResultSet getEmployeesDataOrderBySalaryDesc(Connection connection) throws SQLException {\n    String query = \"SELECT * FROM employees ORDER BY salary DESC\";\n    Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n    return statement.executeQuery(query);\n  }\n}\n",
+        "raw_response": "```java\n    try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {\n```\n\n",
+        "cleaned_response": "try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {",
+        "validated_fix": "try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 4,
+      "rule": "java:S2259",
+      "file": "src/main/java/org/owasp/webgoat/server/StartWebGoat.java",
+      "line": 44,
+      "message": "A \"NullPointerException\" could be thrown; \"url\" is nullable here.",
+      "status": "fixed",
+      "timestamp": "2026-01-21T23:59:48.804225",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2259\nMESSAGE: A \"NullPointerException\" could be thrown; \"url\" is nullable here.\n\nCONTEXT (showing surrounding code):\n```java\n    var url = webGoatContext.getEnvironment().getProperty(\"webgoat.url\");\n    var sslEnabled =\n        webGoatContext.getEnvironment().getProperty(\"server.ssl.enabled\", Boolean.class);\n    log.warn(\n        \"Please browse to \" + \"{} to start using WebGoat...\",\n        sslEnabled ? url.replace(\"http\", \"https\") : url);\n  }\n}\n\n```\n\nBUGGY SECTION (lines 44-44):\n```java\n        sslEnabled ? url.replace(\"http\", \"https\") : url);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 44-44)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "        sslEnabled ? url.replace(\"http\", \"https\") : url);",
+        "context": "    var url = webGoatContext.getEnvironment().getProperty(\"webgoat.url\");\n    var sslEnabled =\n        webGoatContext.getEnvironment().getProperty(\"server.ssl.enabled\", Boolean.class);\n    log.warn(\n        \"Please browse to \" + \"{} to start using WebGoat...\",\n        sslEnabled ? url.replace(\"http\", \"https\") : url);\n  }\n}\n",
+        "raw_response": "```java\nsslEnabled ? (url != null ? url.replace(\"http\", \"https\") : url) : (url != null ? url : \"\")\n```\n\n",
+        "cleaned_response": "sslEnabled ? (url != null ? url.replace(\"http\", \"https\") : url) : (url != null ? url : \"\")",
+        "validated_fix": "sslEnabled ? (url != null ? url.replace(\"http\", \"https\") : url) : (url != null ? url : \"\")",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 5,
+      "rule": "java:S2119",
+      "file": "src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/ImageServlet.java",
+      "line": 21,
+      "message": "Save and re-use this \"Random\".",
+      "status": "fixed",
+      "timestamp": "2026-01-21T23:59:53.976941",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2119\nMESSAGE: Save and re-use this \"Random\".\n\nCONTEXT (showing surrounding code):\n```java\nimport org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class ImageServlet {\n\n  public static final int PINCODE = new Random().nextInt(10000);\n\n  @RequestMapping(\n      method = {GET, POST},\n      value = \"/challenge/logo\",\n      produces = MediaType.IMAGE_PNG_VALUE)\n```\n\nBUGGY SECTION (lines 21-21):\n```java\n  public static final int PINCODE = new Random().nextInt(10000);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 21-21)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "  public static final int PINCODE = new Random().nextInt(10000);",
+        "context": "import org.springframework.web.bind.annotation.RestController;\n\n@RestController\npublic class ImageServlet {\n\n  public static final int PINCODE = new Random().nextInt(10000);\n\n  @RequestMapping(\n      method = {GET, POST},\n      value = \"/challenge/logo\",\n      produces = MediaType.IMAGE_PNG_VALUE)",
+        "raw_response": "```java\n  public static final Random RANDOM = new Random();\n  public static final int PINCODE = RANDOM.nextInt(10000);\n```\n\n",
+        "cleaned_response": "public static final Random RANDOM = new Random();\n  public static final int PINCODE = RANDOM.nextInt(10000);",
+        "validated_fix": "public static final Random RANDOM = new Random();\n  public static final int PINCODE = RANDOM.nextInt(10000);",
+        "validation_status": "acceptable",
+        "applied": true
+      }
+    },
+    {
+      "index": 6,
+      "rule": "java:S2583",
+      "file": "src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+      "line": 39,
+      "message": "Change this condition so that it does not always evaluate to \"false\"",
+      "status": "fixed",
+      "timestamp": "2026-01-21T23:59:59.074531",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2583\nMESSAGE: Change this condition so that it does not always evaluate to \"false\"\n\nCONTEXT (showing surrounding code):\n```java\n            && PASSWORD\n                .replace(\"1234\", String.format(\"%04d\", ImageServlet.PINCODE))\n                .equals(password);\n    if (passwordCorrect && ipAddressKnown) {\n      return success(this).feedback(\"challenge.solved\").feedbackArgs(flags.getFlag(1)).build();\n    } else if (passwordCorrect) {\n      return failed(this).feedback(\"ip.address.unknown\").build();\n    }\n    return failed(this).build();\n  }\n}\n```\n\nBUGGY SECTION (lines 39-39):\n```java\n    } else if (passwordCorrect) {\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 39-39)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "    } else if (passwordCorrect) {",
+        "context": "            && PASSWORD\n                .replace(\"1234\", String.format(\"%04d\", ImageServlet.PINCODE))\n                .equals(password);\n    if (passwordCorrect && ipAddressKnown) {\n      return success(this).feedback(\"challenge.solved\").feedbackArgs(flags.getFlag(1)).build();\n    } else if (passwordCorrect) {\n      return failed(this).feedback(\"ip.address.unknown\").build();\n    }\n    return failed(this).build();\n  }\n}",
+        "raw_response": "```java\n} else if (passwordCorrect && !ipAddressKnown) {\n```\n\n",
+        "cleaned_response": "} else if (passwordCorrect && !ipAddressKnown) {",
+        "validated_fix": "} else if (passwordCorrect && !ipAddressKnown) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 7,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/challenges/challenge5/Assignment5.java",
+      "line": 44,
+      "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:00:03.640923",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n    if (!\"Larry\".equals(username_login)) {\n      return failed(this).feedback(\"user.not.larry\").feedbackArgs(username_login).build();\n    }\n    try (var connection = dataSource.getConnection()) {\n      PreparedStatement statement =\n          connection.prepareStatement(\n              \"select password from challenge_users where userid = '\"\n                  + username_login\n                  + \"' and password = '\"\n                  + password_login\n                  + \"'\");\n      ResultSet resultSet = statement.executeQuery();\n\n      if (resultSet.next()) {\n        return success(this).feedback(\"challenge.solved\").feedbackArgs(flags.getFlag(5)).build();\n      } else {\n```\n\nBUGGY SECTION (lines 44-49):\n```java\n          connection.prepareStatement(\n              \"select password from challenge_users where userid = '\"\n                  + username_login\n                  + \"' and password = '\"\n                  + password_login\n                  + \"'\");\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 44-49)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "          connection.prepareStatement(\n              \"select password from challenge_users where userid = '\"\n                  + username_login\n                  + \"' and password = '\"\n                  + password_login\n                  + \"'\");",
+        "context": "    if (!\"Larry\".equals(username_login)) {\n      return failed(this).feedback(\"user.not.larry\").feedbackArgs(username_login).build();\n    }\n    try (var connection = dataSource.getConnection()) {\n      PreparedStatement statement =\n          connection.prepareStatement(\n              \"select password from challenge_users where userid = '\"\n                  + username_login\n                  + \"' and password = '\"\n                  + password_login\n                  + \"'\");\n      ResultSet resultSet = statement.executeQuery();\n\n      if (resultSet.next()) {\n        return success(this).feedback(\"challenge.solved\").feedbackArgs(flags.getFlag(5)).build();\n      } else {",
+        "raw_response": "```java\n          try (PreparedStatement statement = connection.prepareStatement(\n              \"select password from challenge_users where userid = '\"\n                  + username_login\n                  + \"' and password = '\"\n                  + password_login\n                  + \"'\")) {\n```\n\n",
+        "cleaned_response": "try (PreparedStatement statement = connection.prepareStatement(\n              \"select password from challenge_users where userid = '\"\n                  + username_login\n                  + \"' and password = '\"\n                  + password_login\n                  + \"'\")) {",
+        "validated_fix": "try (PreparedStatement statement = connection.prepareStatement(\n              \"select password from challenge_users where userid = '\"\n                  + username_login\n                  + \"' and password = '\"\n                  + password_login\n                  + \"'\")) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 8,
+      "rule": "java:S2119",
+      "file": "src/main/java/org/owasp/webgoat/lessons/cryptography/EncodingAssignment.java",
+      "line": 37,
+      "message": "Save and re-use this \"Random\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:00:09.961456",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2119\nMESSAGE: Save and re-use this \"Random\".\n\nCONTEXT (showing surrounding code):\n```java\n\n    String basicAuth = (String) request.getSession().getAttribute(\"basicAuth\");\n    String username = request.getUserPrincipal().getName();\n    if (basicAuth == null) {\n      String password =\n          HashingAssignment.SECRETS[new Random().nextInt(HashingAssignment.SECRETS.length)];\n      basicAuth = getBasicAuth(username, password);\n      request.getSession().setAttribute(\"basicAuth\", basicAuth);\n    }\n    return \"Authorization: Basic \".concat(basicAuth);\n  }\n```\n\nBUGGY SECTION (lines 37-37):\n```java\n          HashingAssignment.SECRETS[new Random().nextInt(HashingAssignment.SECRETS.length)];\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 37-37)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "          HashingAssignment.SECRETS[new Random().nextInt(HashingAssignment.SECRETS.length)];",
+        "context": "\n    String basicAuth = (String) request.getSession().getAttribute(\"basicAuth\");\n    String username = request.getUserPrincipal().getName();\n    if (basicAuth == null) {\n      String password =\n          HashingAssignment.SECRETS[new Random().nextInt(HashingAssignment.SECRETS.length)];\n      basicAuth = getBasicAuth(username, password);\n      request.getSession().setAttribute(\"basicAuth\", basicAuth);\n    }\n    return \"Authorization: Basic \".concat(basicAuth);\n  }",
+        "raw_response": "```java\n          HashingAssignment.SECRETS[new Random().nextInt(HashingAssignment.SECRETS.length)];\n```\n\n",
+        "cleaned_response": "HashingAssignment.SECRETS[new Random().nextInt(HashingAssignment.SECRETS.length)];",
+        "validated_fix": "HashingAssignment.SECRETS[new Random().nextInt(HashingAssignment.SECRETS.length)];",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 9,
+      "rule": "java:S2119",
+      "file": "src/main/java/org/owasp/webgoat/lessons/jwt/JWTSecretKeyEndpoint.java",
+      "line": 38,
+      "message": "Save and re-use this \"Random\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:00:14.942195",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2119\nMESSAGE: Save and re-use this \"Random\".\n\nCONTEXT (showing surrounding code):\n```java\n\n  public static final String[] SECRETS = {\n    \"victory\", \"business\", \"available\", \"shipping\", \"washington\"\n  };\n  public static final String JWT_SECRET =\n      TextCodec.BASE64.encode(SECRETS[new Random().nextInt(SECRETS.length)]);\n  private static final String WEBGOAT_USER = \"WebGoat\";\n  private static final List<String> expectedClaims =\n      List.of(\"iss\", \"iat\", \"exp\", \"aud\", \"sub\", \"username\", \"Email\", \"Role\");\n\n  @RequestMapping(path = \"/JWT/secret/gettoken\", produces = MediaType.TEXT_HTML_VALUE)\n```\n\nBUGGY SECTION (lines 38-38):\n```java\n      TextCodec.BASE64.encode(SECRETS[new Random().nextInt(SECRETS.length)]);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 38-38)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "      TextCodec.BASE64.encode(SECRETS[new Random().nextInt(SECRETS.length)]);",
+        "context": "\n  public static final String[] SECRETS = {\n    \"victory\", \"business\", \"available\", \"shipping\", \"washington\"\n  };\n  public static final String JWT_SECRET =\n      TextCodec.BASE64.encode(SECRETS[new Random().nextInt(SECRETS.length)]);\n  private static final String WEBGOAT_USER = \"WebGoat\";\n  private static final List<String> expectedClaims =\n      List.of(\"iss\", \"iat\", \"exp\", \"aud\", \"sub\", \"username\", \"Email\", \"Role\");\n\n  @RequestMapping(path = \"/JWT/secret/gettoken\", produces = MediaType.TEXT_HTML_VALUE)",
+        "raw_response": "```java\n      TextCodec.BASE64.encode(SECRETS[new SecureRandom().nextInt(SECRETS.length)]);\n```\n\n",
+        "cleaned_response": "TextCodec.BASE64.encode(SECRETS[new SecureRandom().nextInt(SECRETS.length)]);",
+        "validated_fix": "TextCodec.BASE64.encode(SECRETS[new SecureRandom().nextInt(SECRETS.length)]);",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 10,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/jwt/claimmisuse/JWTHeaderKIDEndpoint.java",
+      "line": 73,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:00:19.825123",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n                      @Override\n                      public byte[] resolveSigningKeyBytes(JwsHeader header, Claims claims) {\n                        final String kid = (String) header.get(\"kid\");\n                        try (var connection = dataSource.getConnection()) {\n                          ResultSet rs =\n                              connection\n                                  .createStatement()\n                                  .executeQuery(\n                                      \"SELECT key FROM jwt_keys WHERE id = '\" + kid + \"'\");\n                          while (rs.next()) {\n                            return TextCodec.BASE64.decode(rs.getString(1));\n                          }\n```\n\nBUGGY SECTION (lines 73-74):\n```java\n                              connection\n                                  .createStatement()\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 73-74)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "                              connection\n                                  .createStatement()",
+        "context": "                      @Override\n                      public byte[] resolveSigningKeyBytes(JwsHeader header, Claims claims) {\n                        final String kid = (String) header.get(\"kid\");\n                        try (var connection = dataSource.getConnection()) {\n                          ResultSet rs =\n                              connection\n                                  .createStatement()\n                                  .executeQuery(\n                                      \"SELECT key FROM jwt_keys WHERE id = '\" + kid + \"'\");\n                          while (rs.next()) {\n                            return TextCodec.BASE64.decode(rs.getString(1));\n                          }",
+        "raw_response": "```java\n                              try (var statement = connection.createStatement()) {\n```\n\n",
+        "cleaned_response": "try (var statement = connection.createStatement()) {",
+        "validated_fix": "try (var statement = connection.createStatement()) {",
+        "validation_status": "acceptable",
+        "applied": true
+      }
+    },
+    {
+      "index": 11,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionChallenge.java",
+      "line": 63,
+      "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:00:24.194822",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n\n        if (resultSet.next()) {\n          attackResult = failed(this).feedback(\"user.exists\").feedbackArgs(username).build();\n        } else {\n          PreparedStatement preparedStatement =\n              connection.prepareStatement(\"INSERT INTO sql_challenge_users VALUES (?, ?, ?)\");\n          preparedStatement.setString(1, username);\n          preparedStatement.setString(2, email);\n          preparedStatement.setString(3, password);\n          preparedStatement.execute();\n          attackResult =\n```\n\nBUGGY SECTION (lines 63-63):\n```java\n              connection.prepareStatement(\"INSERT INTO sql_challenge_users VALUES (?, ?, ?)\");\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 63-63)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "              connection.prepareStatement(\"INSERT INTO sql_challenge_users VALUES (?, ?, ?)\");",
+        "context": "\n        if (resultSet.next()) {\n          attackResult = failed(this).feedback(\"user.exists\").feedbackArgs(username).build();\n        } else {\n          PreparedStatement preparedStatement =\n              connection.prepareStatement(\"INSERT INTO sql_challenge_users VALUES (?, ?, ?)\");\n          preparedStatement.setString(1, username);\n          preparedStatement.setString(2, email);\n          preparedStatement.setString(3, password);\n          preparedStatement.execute();\n          attackResult =",
+        "raw_response": "```java\ntry (PreparedStatement preparedStatement = connection.prepareStatement(\"INSERT INTO sql_challenge_users VALUES (?, ?, ?)\")) {\n    preparedStatement.setString(1, username);\n    preparedStatement.setString(2, email);\n    preparedStatement.setString(3, password);\n    preparedStatement.execute();\n} catch (SQLException e) {\n    // Handle the exception appropriately\n}\n```\n\n",
+        "cleaned_response": "try (PreparedStatement preparedStatement = connection.prepareStatement(\"INSERT INTO sql_challenge_users VALUES (?, ?, ?)\")) {\n    preparedStatement.setString(1, username);\n    preparedStatement.setString(2, email);\n    preparedStatement.setString(3, password);\n    preparedStatement.execute();\n} catch (SQLException e) {\n    // Handle the exception appropriately\n}",
+        "validated_fix": "try (PreparedStatement preparedStatement = connection.prepareStatement(\"INSERT INTO sql_challenge_users VALUES (?, ?, ?)\")) {\n    preparedStatement.setString(1, username);\n    preparedStatement.setString(2, email);\n    preparedStatement.setString(3, password);\n    preparedStatement.execute();\n} catch (SQLException e) {\n    // Handle the exception appropriately\n}",
+        "validation_status": "unvalidated",
+        "applied": true
+      }
+    },
+    {
+      "index": 12,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionChallengeLogin.java",
+      "line": 34,
+      "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:00:31.123006",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n      @RequestParam(\"username_login\") String username,\n      @RequestParam(\"password_login\") String password)\n      throws Exception {\n    try (var connection = dataSource.getConnection()) {\n      var statement =\n          connection.prepareStatement(\n              \"select password from sql_challenge_users where userid = ? and password = ?\");\n      statement.setString(1, username);\n      statement.setString(2, password);\n      var resultSet = statement.executeQuery();\n\n      if (resultSet.next()) {\n```\n\nBUGGY SECTION (lines 34-35):\n```java\n          connection.prepareStatement(\n              \"select password from sql_challenge_users where userid = ? and password = ?\");\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 34-35)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "          connection.prepareStatement(\n              \"select password from sql_challenge_users where userid = ? and password = ?\");",
+        "context": "      @RequestParam(\"username_login\") String username,\n      @RequestParam(\"password_login\") String password)\n      throws Exception {\n    try (var connection = dataSource.getConnection()) {\n      var statement =\n          connection.prepareStatement(\n              \"select password from sql_challenge_users where userid = ? and password = ?\");\n      statement.setString(1, username);\n      statement.setString(2, password);\n      var resultSet = statement.executeQuery();\n\n      if (resultSet.next()) {",
+        "raw_response": "```java\n          try (var statement = connection.prepareStatement(\n              \"select password from sql_challenge_users where userid = ? and password = ?\")) {\n```\n\n",
+        "cleaned_response": "try (var statement = connection.prepareStatement(\n              \"select password from sql_challenge_users where userid = ? and password = ?\")) {",
+        "validated_fix": "try (var statement = connection.prepareStatement(\n              \"select password from sql_challenge_users where userid = ? and password = ?\")) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 13,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionLesson6b.java",
+      "line": 47,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:00:36.188366",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n    String password = \"dave\";\n    try (Connection connection = dataSource.getConnection()) {\n      String query = \"SELECT password FROM user_system_data WHERE user_name = 'dave'\";\n      try {\n        Statement statement =\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n        ResultSet results = statement.executeQuery(query);\n\n        if (results != null && results.first()) {\n          password = results.getString(\"password\");\n        }\n```\n\nBUGGY SECTION (lines 47-48):\n```java\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 47-48)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);",
+        "context": "    String password = \"dave\";\n    try (Connection connection = dataSource.getConnection()) {\n      String query = \"SELECT password FROM user_system_data WHERE user_name = 'dave'\";\n      try {\n        Statement statement =\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n        ResultSet results = statement.executeQuery(query);\n\n        if (results != null && results.first()) {\n          password = results.getString(\"password\");\n        }",
+        "raw_response": "```java\ntry (Statement statement = connection.createStatement(\n    ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {\n```\n\n",
+        "cleaned_response": "try (Statement statement = connection.createStatement(\n    ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {",
+        "validated_fix": "try (Statement statement = connection.createStatement(\n    ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 14,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java",
+      "line": 54,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:00:41.041387",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n    String query = \"SELECT * FROM access_log WHERE action LIKE '%\" + action + \"%'\";\n\n    try (Connection connection = dataSource.getConnection()) {\n      try {\n        Statement statement =\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n        ResultSet results = statement.executeQuery(query);\n\n        if (results.getStatement() != null) {\n          results.first();\n          output.append(SqlInjectionLesson8.generateTable(results));\n```\n\nBUGGY SECTION (lines 54-55):\n```java\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 54-55)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);",
+        "context": "    String query = \"SELECT * FROM access_log WHERE action LIKE '%\" + action + \"%'\";\n\n    try (Connection connection = dataSource.getConnection()) {\n      try {\n        Statement statement =\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n        ResultSet results = statement.executeQuery(query);\n\n        if (results.getStatement() != null) {\n          results.first();\n          output.append(SqlInjectionLesson8.generateTable(results));",
+        "raw_response": "```java\n            try (Statement statement = connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {\n```\n\n",
+        "cleaned_response": "try (Statement statement = connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {",
+        "validated_fix": "try (Statement statement = connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 15,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java",
+      "line": 99,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:00:45.941361",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n  }\n\n  private boolean tableExists(Connection connection) {\n    try {\n      Statement stmt =\n          connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n      ResultSet results = stmt.executeQuery(\"SELECT * FROM access_log\");\n      int cols = results.getMetaData().getColumnCount();\n      return (cols > 0);\n    } catch (SQLException e) {\n      String errorMsg = e.getMessage();\n```\n\nBUGGY SECTION (lines 99-99):\n```java\n          connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 99-99)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "          connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);",
+        "context": "  }\n\n  private boolean tableExists(Connection connection) {\n    try {\n      Statement stmt =\n          connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n      ResultSet results = stmt.executeQuery(\"SELECT * FROM access_log\");\n      int cols = results.getMetaData().getColumnCount();\n      return (cols > 0);\n    } catch (SQLException e) {\n      String errorMsg = e.getMessage();",
+        "raw_response": "```java\ntry (Statement stmt = connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {\n```\n\n",
+        "cleaned_response": "try (Statement stmt = connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {",
+        "validated_fix": "try (Statement stmt = connection.createStatement(ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 16,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson3.java",
+      "line": 46,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:00:50.731000",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n  protected AttackResult injectableQuery(String query) {\n    try (Connection connection = dataSource.getConnection()) {\n      try (Statement statement =\n          connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY)) {\n        Statement checkStatement =\n            connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY);\n        statement.executeUpdate(query);\n        ResultSet results =\n            checkStatement.executeQuery(\"SELECT * FROM employees WHERE last_name='Barnett';\");\n        StringBuilder output = new StringBuilder();\n        // user completes lesson if the department of Tobi Barnett now is 'Sales'\n```\n\nBUGGY SECTION (lines 46-46):\n```java\n            connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 46-46)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "            connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY);",
+        "context": "  protected AttackResult injectableQuery(String query) {\n    try (Connection connection = dataSource.getConnection()) {\n      try (Statement statement =\n          connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY)) {\n        Statement checkStatement =\n            connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY);\n        statement.executeUpdate(query);\n        ResultSet results =\n            checkStatement.executeQuery(\"SELECT * FROM employees WHERE last_name='Barnett';\");\n        StringBuilder output = new StringBuilder();\n        // user completes lesson if the department of Tobi Barnett now is 'Sales'",
+        "raw_response": "```java\ntry (Statement checkStatement =\n    connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY)) {\n```\n\n",
+        "cleaned_response": "try (Statement checkStatement =\n    connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY)) {",
+        "validated_fix": "try (Statement checkStatement =\n    connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY)) {",
+        "validation_status": "acceptable",
+        "applied": true
+      }
+    },
+    {
+      "index": 17,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson5.java",
+      "line": 82,
+      "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+      "status": "failed",
+      "timestamp": "2026-01-22T00:00:55.497482",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n  }\n\n  private boolean checkSolution(Connection connection) {\n    try {\n      var stmt =\n          connection.prepareStatement(\n              \"SELECT * FROM INFORMATION_SCHEMA.TABLE_PRIVILEGES WHERE TABLE_NAME = ? AND GRANTEE =\"\n                  + \" ?\");\n      stmt.setString(1, \"GRANT_RIGHTS\");\n      stmt.setString(2, \"UNAUTHORIZED_USER\");\n      var resultSet = stmt.executeQuery();\n      return resultSet.next();\n    } catch (SQLException throwables) {\n```\n\nBUGGY SECTION (lines 82-84):\n```java\n          connection.prepareStatement(\n              \"SELECT * FROM INFORMATION_SCHEMA.TABLE_PRIVILEGES WHERE TABLE_NAME = ? AND GRANTEE =\"\n                  + \" ?\");\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 82-84)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "          connection.prepareStatement(\n              \"SELECT * FROM INFORMATION_SCHEMA.TABLE_PRIVILEGES WHERE TABLE_NAME = ? AND GRANTEE =\"\n                  + \" ?\");",
+        "context": "  }\n\n  private boolean checkSolution(Connection connection) {\n    try {\n      var stmt =\n          connection.prepareStatement(\n              \"SELECT * FROM INFORMATION_SCHEMA.TABLE_PRIVILEGES WHERE TABLE_NAME = ? AND GRANTEE =\"\n                  + \" ?\");\n      stmt.setString(1, \"GRANT_RIGHTS\");\n      stmt.setString(2, \"UNAUTHORIZED_USER\");\n      var resultSet = stmt.executeQuery();\n      return resultSet.next();\n    } catch (SQLException throwables) {",
+        "raw_response": "```java\n      try (var stmt = connection.prepareStatement(\n          \"SELECT * FROM INFORMATION_SCHEMA.TABLE_PRIVILEGES WHERE TABLE_NAME = ? AND GRANTEE =\"\n              + \" ?\")) {\n        stmt.setString(1, \"GRANT_RIGHTS\");\n        stmt.setString(2, \"UNAUTHORIZED_USER\");\n        var resultSet = stmt.executeQuery();\n        return resultSet.next();\n      }\n```\n\n",
+        "cleaned_response": "try (var stmt = connection.prepareStatement(\n          \"SELECT * FROM INFORMATION_SCHEMA.TABLE_PRIVILEGES WHERE TABLE_NAME = ? AND GRANTEE =\"\n              + \" ?\")) {\n        stmt.setString(1, \"GRANT_RIGHTS\");\n        stmt.setString(2, \"UNAUTHORIZED_USER\");\n        var resultSet = stmt.executeQuery();\n        return resultSet.next();\n      }",
+        "validated_fix": null,
+        "validation_status": "invalid"
+      },
+      "error": "Invalid LLM response: invalid"
+    },
+    {
+      "index": 18,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson5b.java",
+      "line": 48,
+      "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:01.169339",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n\n  protected AttackResult injectableQuery(String login_count, String accountName) {\n    String queryString = \"SELECT * From user_data WHERE Login_Count = ? and userid= \" + accountName;\n    try (Connection connection = dataSource.getConnection()) {\n      PreparedStatement query =\n          connection.prepareStatement(\n              queryString, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n\n      int count = 0;\n      try {\n        count = Integer.parseInt(login_count);\n      } catch (Exception e) {\n```\n\nBUGGY SECTION (lines 48-49):\n```java\n          connection.prepareStatement(\n              queryString, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 48-49)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "          connection.prepareStatement(\n              queryString, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);",
+        "context": "\n  protected AttackResult injectableQuery(String login_count, String accountName) {\n    String queryString = \"SELECT * From user_data WHERE Login_Count = ? and userid= \" + accountName;\n    try (Connection connection = dataSource.getConnection()) {\n      PreparedStatement query =\n          connection.prepareStatement(\n              queryString, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);\n\n      int count = 0;\n      try {\n        count = Integer.parseInt(login_count);\n      } catch (Exception e) {",
+        "raw_response": "```java\ntry (PreparedStatement query = connection.prepareStatement(\n    queryString, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {\n```\n\n",
+        "cleaned_response": "try (PreparedStatement query = connection.prepareStatement(\n    queryString, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {",
+        "validated_fix": "try (PreparedStatement query = connection.prepareStatement(\n    queryString, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY)) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 19,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson8.java",
+      "line": 59,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:06.057898",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n            + \"'\";\n\n    try (Connection connection = dataSource.getConnection()) {\n      try {\n        Statement statement =\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE);\n        log(connection, query);\n        ResultSet results = statement.executeQuery(query);\n\n        if (results.getStatement() != null) {\n          if (results.first()) {\n```\n\nBUGGY SECTION (lines 59-60):\n```java\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 59-60)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE);",
+        "context": "            + \"'\";\n\n    try (Connection connection = dataSource.getConnection()) {\n      try {\n        Statement statement =\n            connection.createStatement(\n                ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE);\n        log(connection, query);\n        ResultSet results = statement.executeQuery(query);\n\n        if (results.getStatement() != null) {\n          if (results.first()) {",
+        "raw_response": "```java\ntry (Statement statement = connection.createStatement(\n    ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)) {\n```\n\n",
+        "cleaned_response": "try (Statement statement = connection.createStatement(\n    ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)) {",
+        "validated_fix": "try (Statement statement = connection.createStatement(\n    ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_UPDATABLE)) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 20,
+      "rule": "java:S2119",
+      "file": "src/main/java/org/owasp/webgoat/lessons/hijacksession/cas/HijackSessionAuthenticationProvider.java",
+      "line": 25,
+      "message": "Save and re-use this \"Random\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:10.984290",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2119\nMESSAGE: Save and re-use this \"Random\".\n\nCONTEXT (showing surrounding code):\n```java\n@ApplicationScope\n@Component\npublic class HijackSessionAuthenticationProvider implements AuthenticationProvider<Authentication> {\n\n  private Queue<String> sessions = new LinkedList<>();\n  private static long id = new Random().nextLong() & Long.MAX_VALUE;\n  protected static final int MAX_SESSIONS = 50;\n\n  private static final DoublePredicate PROBABILITY_DOUBLE_PREDICATE = pr -> pr < 0.75;\n  private static final Supplier<String> GENERATE_SESSION_ID =\n      () -> ++id + \"-\" + Instant.now().toEpochMilli();\n```\n\nBUGGY SECTION (lines 25-25):\n```java\n  private static long id = new Random().nextLong() & Long.MAX_VALUE;\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 25-25)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "  private static long id = new Random().nextLong() & Long.MAX_VALUE;",
+        "context": "@ApplicationScope\n@Component\npublic class HijackSessionAuthenticationProvider implements AuthenticationProvider<Authentication> {\n\n  private Queue<String> sessions = new LinkedList<>();\n  private static long id = new Random().nextLong() & Long.MAX_VALUE;\n  protected static final int MAX_SESSIONS = 50;\n\n  private static final DoublePredicate PROBABILITY_DOUBLE_PREDICATE = pr -> pr < 0.75;\n  private static final Supplier<String> GENERATE_SESSION_ID =\n      () -> ++id + \"-\" + Instant.now().toEpochMilli();",
+        "raw_response": "```java\n  private static final Random RANDOM = new Random();\n  private static long id = RANDOM.nextLong() & Long.MAX_VALUE;\n```\n\n",
+        "cleaned_response": "private static final Random RANDOM = new Random();\n  private static long id = RANDOM.nextLong() & Long.MAX_VALUE;",
+        "validated_fix": "private static final Random RANDOM = new Random();\n  private static long id = RANDOM.nextLong() & Long.MAX_VALUE;",
+        "validation_status": "acceptable",
+        "applied": true
+      }
+    },
+    {
+      "index": 21,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileZipSlip.java",
+      "line": 75,
+      "message": "Use try-with-resources or close this \"ZipFile\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:16.118825",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"ZipFile\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n\n    try {\n      var uploadedZipFile = tmpZipDirectory.resolve(file.getOriginalFilename());\n      FileCopyUtils.copy(file.getBytes(), uploadedZipFile.toFile());\n\n      ZipFile zip = new ZipFile(uploadedZipFile.toFile());\n      Enumeration<? extends ZipEntry> entries = zip.entries();\n      while (entries.hasMoreElements()) {\n        ZipEntry e = entries.nextElement();\n        File f = new File(tmpZipDirectory.toFile(), e.getName());\n        InputStream is = zip.getInputStream(e);\n```\n\nBUGGY SECTION (lines 75-75):\n```java\n      ZipFile zip = new ZipFile(uploadedZipFile.toFile());\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 75-75)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "      ZipFile zip = new ZipFile(uploadedZipFile.toFile());",
+        "context": "\n    try {\n      var uploadedZipFile = tmpZipDirectory.resolve(file.getOriginalFilename());\n      FileCopyUtils.copy(file.getBytes(), uploadedZipFile.toFile());\n\n      ZipFile zip = new ZipFile(uploadedZipFile.toFile());\n      Enumeration<? extends ZipEntry> entries = zip.entries();\n      while (entries.hasMoreElements()) {\n        ZipEntry e = entries.nextElement();\n        File f = new File(tmpZipDirectory.toFile(), e.getName());\n        InputStream is = zip.getInputStream(e);",
+        "raw_response": "```java\n      try (ZipFile zip = new ZipFile(uploadedZipFile.toFile())) {\n```\n\n",
+        "cleaned_response": "try (ZipFile zip = new ZipFile(uploadedZipFile.toFile())) {",
+        "validated_fix": "try (ZipFile zip = new ZipFile(uploadedZipFile.toFile())) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 22,
+      "rule": "java:S2259",
+      "file": "src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileZipSlip.java",
+      "line": 58,
+      "message": "A \"NullPointerException\" could be thrown; \"getOriginalFilename()\" can return null.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:20.912793",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2259\nMESSAGE: A \"NullPointerException\" could be thrown; \"getOriginalFilename()\" can return null.\n\nCONTEXT (showing surrounding code):\n```java\n      consumes = ALL_VALUE,\n      produces = APPLICATION_JSON_VALUE)\n  @ResponseBody\n  public AttackResult uploadFileHandler(\n      @RequestParam(\"uploadedFileZipSlip\") MultipartFile file, @CurrentUsername String username) {\n    if (!file.getOriginalFilename().toLowerCase().endsWith(\".zip\")) {\n      return failed(this).feedback(\"path-traversal-zip-slip.no-zip\").build();\n    } else {\n      return processZipUpload(file, username);\n    }\n  }\n```\n\nBUGGY SECTION (lines 58-58):\n```java\n    if (!file.getOriginalFilename().toLowerCase().endsWith(\".zip\")) {\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 58-58)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "    if (!file.getOriginalFilename().toLowerCase().endsWith(\".zip\")) {",
+        "context": "      consumes = ALL_VALUE,\n      produces = APPLICATION_JSON_VALUE)\n  @ResponseBody\n  public AttackResult uploadFileHandler(\n      @RequestParam(\"uploadedFileZipSlip\") MultipartFile file, @CurrentUsername String username) {\n    if (!file.getOriginalFilename().toLowerCase().endsWith(\".zip\")) {\n      return failed(this).feedback(\"path-traversal-zip-slip.no-zip\").build();\n    } else {\n      return processZipUpload(file, username);\n    }\n  }",
+        "raw_response": "```java\n    if (file.getOriginalFilename() != null && !file.getOriginalFilename().toLowerCase().endsWith(\".zip\")) {\n```\n\n",
+        "cleaned_response": "if (file.getOriginalFilename() != null && !file.getOriginalFilename().toLowerCase().endsWith(\".zip\")) {",
+        "validated_fix": "if (file.getOriginalFilename() != null && !file.getOriginalFilename().toLowerCase().endsWith(\".zip\")) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 23,
+      "rule": "java:S899",
+      "file": "src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileUploadBase.java",
+      "line": 52,
+      "message": "Do something with the \"boolean\" value returned by \"createNewFile\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:25.983981",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S899\nMESSAGE: Do something with the \"boolean\" value returned by \"createNewFile\".\n\nCONTEXT (showing surrounding code):\n```java\n\n    File uploadDirectory = cleanupAndCreateDirectoryForUser(username);\n\n    try {\n      var uploadedFile = new File(uploadDirectory, fullName);\n      uploadedFile.createNewFile();\n      FileCopyUtils.copy(file.getBytes(), uploadedFile);\n\n      if (attemptWasMade(uploadDirectory, uploadedFile)) {\n        return solvedIt(uploadedFile);\n      }\n```\n\nBUGGY SECTION (lines 52-52):\n```java\n      uploadedFile.createNewFile();\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 52-52)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "      uploadedFile.createNewFile();",
+        "context": "\n    File uploadDirectory = cleanupAndCreateDirectoryForUser(username);\n\n    try {\n      var uploadedFile = new File(uploadDirectory, fullName);\n      uploadedFile.createNewFile();\n      FileCopyUtils.copy(file.getBytes(), uploadedFile);\n\n      if (attemptWasMade(uploadDirectory, uploadedFile)) {\n        return solvedIt(uploadedFile);\n      }",
+        "raw_response": "```java\n      boolean fileCreated = uploadedFile.createNewFile();\n```\n\n",
+        "cleaned_response": "boolean fileCreated = uploadedFile.createNewFile();",
+        "validated_fix": "boolean fileCreated = uploadedFile.createNewFile();",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 24,
+      "rule": "java:S2119",
+      "file": "src/main/java/org/owasp/webgoat/lessons/cryptography/HashingAssignment.java",
+      "line": 37,
+      "message": "Save and re-use this \"Random\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:30.193956",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2119\nMESSAGE: Save and re-use this \"Random\".\n\nCONTEXT (showing surrounding code):\n```java\n  public String getMd5(HttpServletRequest request) throws NoSuchAlgorithmException {\n\n    String md5Hash = (String) request.getSession().getAttribute(\"md5Hash\");\n    if (md5Hash == null) {\n\n      String secret = SECRETS[new Random().nextInt(SECRETS.length)];\n\n      MessageDigest md = MessageDigest.getInstance(\"MD5\");\n      md.update(secret.getBytes());\n      byte[] digest = md.digest();\n      md5Hash = DatatypeConverter.printHexBinary(digest).toUpperCase();\n```\n\nBUGGY SECTION (lines 37-37):\n```java\n      String secret = SECRETS[new Random().nextInt(SECRETS.length)];\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 37-37)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "      String secret = SECRETS[new Random().nextInt(SECRETS.length)];",
+        "context": "  public String getMd5(HttpServletRequest request) throws NoSuchAlgorithmException {\n\n    String md5Hash = (String) request.getSession().getAttribute(\"md5Hash\");\n    if (md5Hash == null) {\n\n      String secret = SECRETS[new Random().nextInt(SECRETS.length)];\n\n      MessageDigest md = MessageDigest.getInstance(\"MD5\");\n      md.update(secret.getBytes());\n      byte[] digest = md.digest();\n      md5Hash = DatatypeConverter.printHexBinary(digest).toUpperCase();",
+        "raw_response": "```java\n      Random random = new Random();\n      String secret = SECRETS[random.nextInt(SECRETS.length)];\n```\n\n",
+        "cleaned_response": "Random random = new Random();\n      String secret = SECRETS[random.nextInt(SECRETS.length)];",
+        "validated_fix": "Random random = new Random();\n      String secret = SECRETS[random.nextInt(SECRETS.length)];",
+        "validation_status": "acceptable",
+        "applied": true
+      }
+    },
+    {
+      "index": 25,
+      "rule": "java:S2119",
+      "file": "src/main/java/org/owasp/webgoat/lessons/cryptography/HashingAssignment.java",
+      "line": 55,
+      "message": "Save and re-use this \"Random\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:35.097118",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2119\nMESSAGE: Save and re-use this \"Random\".\n\nCONTEXT (showing surrounding code):\n```java\n  @ResponseBody\n  public String getSha256(HttpServletRequest request) throws NoSuchAlgorithmException {\n\n    String sha256 = (String) request.getSession().getAttribute(\"sha256\");\n    if (sha256 == null) {\n      String secret = SECRETS[new Random().nextInt(SECRETS.length)];\n      sha256 = getHash(secret, \"SHA-256\");\n      request.getSession().setAttribute(\"sha256Hash\", sha256);\n      request.getSession().setAttribute(\"sha256Secret\", secret);\n    }\n    return sha256;\n```\n\nBUGGY SECTION (lines 55-55):\n```java\n      String secret = SECRETS[new Random().nextInt(SECRETS.length)];\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 55-55)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "      String secret = SECRETS[new Random().nextInt(SECRETS.length)];",
+        "context": "  @ResponseBody\n  public String getSha256(HttpServletRequest request) throws NoSuchAlgorithmException {\n\n    String sha256 = (String) request.getSession().getAttribute(\"sha256\");\n    if (sha256 == null) {\n      String secret = SECRETS[new Random().nextInt(SECRETS.length)];\n      sha256 = getHash(secret, \"SHA-256\");\n      request.getSession().setAttribute(\"sha256Hash\", sha256);\n      request.getSession().setAttribute(\"sha256Secret\", secret);\n    }\n    return sha256;",
+        "raw_response": "```java\n      String secret = SECRETS[new SecureRandom().nextInt(SECRETS.length)];\n```\n\n",
+        "cleaned_response": "String secret = SECRETS[new SecureRandom().nextInt(SECRETS.length)];",
+        "validated_fix": "String secret = SECRETS[new SecureRandom().nextInt(SECRETS.length)];",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 26,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson2.java",
+      "line": 48,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:39.810774",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n    return injectableQuery(query);\n  }\n\n  protected AttackResult injectableQuery(String query) {\n    try (var connection = dataSource.getConnection()) {\n      Statement statement = connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY);\n      ResultSet results = statement.executeQuery(query);\n      StringBuilder output = new StringBuilder();\n\n      results.first();\n\n```\n\nBUGGY SECTION (lines 48-48):\n```java\n      Statement statement = connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 48-48)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "      Statement statement = connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY);",
+        "context": "    return injectableQuery(query);\n  }\n\n  protected AttackResult injectableQuery(String query) {\n    try (var connection = dataSource.getConnection()) {\n      Statement statement = connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY);\n      ResultSet results = statement.executeQuery(query);\n      StringBuilder output = new StringBuilder();\n\n      results.first();\n",
+        "raw_response": "```java\n      try (Statement statement = connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY)) {\n```\n\n",
+        "cleaned_response": "try (Statement statement = connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY)) {",
+        "validated_fix": "try (Statement statement = connection.createStatement(TYPE_SCROLL_INSENSITIVE, CONCUR_READ_ONLY)) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 27,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson8.java",
+      "line": 141,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:44.509720",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n\n    String logQuery =\n        \"INSERT INTO access_log (time, action) VALUES ('\" + time + \"', '\" + action + \"')\";\n\n    try {\n      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n      statement.executeUpdate(logQuery);\n    } catch (SQLException e) {\n      System.err.println(e.getMessage());\n    }\n  }\n```\n\nBUGGY SECTION (lines 141-141):\n```java\n      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 141-141)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);",
+        "context": "\n    String logQuery =\n        \"INSERT INTO access_log (time, action) VALUES ('\" + time + \"', '\" + action + \"')\";\n\n    try {\n      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n      statement.executeUpdate(logQuery);\n    } catch (SQLException e) {\n      System.err.println(e.getMessage());\n    }\n  }",
+        "raw_response": "```java\n      try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {\n```\n\n",
+        "cleaned_response": "try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {",
+        "validated_fix": "try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 28,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson9.java",
+      "line": 63,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:49.034033",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n      int oldMaxSalary = this.getMaxSalary(connection);\n      int oldSumSalariesOfOtherEmployees = this.getSumSalariesOfOtherEmployees(connection);\n      // begin transaction\n      connection.setAutoCommit(false);\n      // do injectable query\n      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n      SqlInjectionLesson8.log(connection, queryInjection);\n      statement.execute(queryInjection);\n      // check new sum of salaries other employees and new salaries of John\n      int newJohnSalary = this.getJohnSalary(connection);\n      int newSumSalariesOfOtherEmployees = this.getSumSalariesOfOtherEmployees(connection);\n```\n\nBUGGY SECTION (lines 63-63):\n```java\n      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 63-63)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);",
+        "context": "      int oldMaxSalary = this.getMaxSalary(connection);\n      int oldSumSalariesOfOtherEmployees = this.getSumSalariesOfOtherEmployees(connection);\n      // begin transaction\n      connection.setAutoCommit(false);\n      // do injectable query\n      Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE);\n      SqlInjectionLesson8.log(connection, queryInjection);\n      statement.execute(queryInjection);\n      // check new sum of salaries other employees and new salaries of John\n      int newJohnSalary = this.getJohnSalary(connection);\n      int newSumSalariesOfOtherEmployees = this.getSumSalariesOfOtherEmployees(connection);",
+        "raw_response": "```java\n      try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {\n```\n\n",
+        "cleaned_response": "try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {",
+        "validated_fix": "try (Statement statement = connection.createStatement(TYPE_SCROLL_SENSITIVE, CONCUR_UPDATABLE)) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 29,
+      "rule": "java:S2119",
+      "file": "src/main/java/org/owasp/webgoat/lessons/csrf/CSRFGetFlag.java",
+      "line": 45,
+      "message": "Save and re-use this \"Random\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:53.915119",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2119\nMESSAGE: Save and re-use this \"Random\".\n\nCONTEXT (showing surrounding code):\n```java\n        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-null-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      } else {\n        Random random = new Random();\n        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-other-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      }\n```\n\nBUGGY SECTION (lines 45-45):\n```java\n        Random random = new Random();\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 45-45)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "        Random random = new Random();",
+        "context": "        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-null-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      } else {\n        Random random = new Random();\n        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-other-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      }",
+        "raw_response": "```java\n        Random random = new Random();\n```\n\n",
+        "cleaned_response": "Random random = new Random();",
+        "validated_fix": "Random random = new Random();",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 30,
+      "rule": "java:S2119",
+      "file": "src/main/java/org/owasp/webgoat/lessons/csrf/CSRFGetFlag.java",
+      "line": 39,
+      "message": "Save and re-use this \"Random\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:01:58.286896",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2119\nMESSAGE: Save and re-use this \"Random\".\n\nCONTEXT (showing surrounding code):\n```java\n    String referer = (req.getHeader(\"referer\") == null) ? \"NULL\" : req.getHeader(\"referer\");\n    String[] refererArr = referer.split(\"/\");\n\n    if (referer.equals(\"NULL\")) {\n      if (\"true\".equals(req.getParameter(\"csrf\"))) {\n        Random random = new Random();\n        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-null-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      } else {\n```\n\nBUGGY SECTION (lines 39-39):\n```java\n        Random random = new Random();\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 39-39)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "        Random random = new Random();",
+        "context": "    String referer = (req.getHeader(\"referer\") == null) ? \"NULL\" : req.getHeader(\"referer\");\n    String[] refererArr = referer.split(\"/\");\n\n    if (referer.equals(\"NULL\")) {\n      if (\"true\".equals(req.getParameter(\"csrf\"))) {\n        Random random = new Random();\n        userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n        response.put(\"success\", true);\n        response.put(\"message\", pluginMessages.getMessage(\"csrf-get-null-referer.success\"));\n        response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n      } else {",
+        "raw_response": "```java\n        Random random = new Random();\n```\n\n",
+        "cleaned_response": "Random random = new Random();",
+        "validated_fix": "Random random = new Random();",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 31,
+      "rule": "java:S2119",
+      "file": "src/main/java/org/owasp/webgoat/lessons/csrf/CSRFGetFlag.java",
+      "line": 56,
+      "message": "Save and re-use this \"Random\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:02:02.486920",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2119\nMESSAGE: Save and re-use this \"Random\".\n\nCONTEXT (showing surrounding code):\n```java\n    } else if (refererArr[2].equals(host)) {\n      response.put(\"success\", false);\n      response.put(\"message\", \"Appears the request came from the original host\");\n      response.put(\"flag\", null);\n    } else {\n      Random random = new Random();\n      userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n      response.put(\"success\", true);\n      response.put(\"message\", pluginMessages.getMessage(\"csrf-get-other-referer.success\"));\n      response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n    }\n```\n\nBUGGY SECTION (lines 56-56):\n```java\n      Random random = new Random();\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 56-56)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "      Random random = new Random();",
+        "context": "    } else if (refererArr[2].equals(host)) {\n      response.put(\"success\", false);\n      response.put(\"message\", \"Appears the request came from the original host\");\n      response.put(\"flag\", null);\n    } else {\n      Random random = new Random();\n      userSessionData.setValue(\"csrf-get-success\", random.nextInt(65536));\n      response.put(\"success\", true);\n      response.put(\"message\", pluginMessages.getMessage(\"csrf-get-other-referer.success\"));\n      response.put(\"flag\", userSessionData.getValue(\"csrf-get-success\"));\n    }",
+        "raw_response": "```java\n      Random random = new Random();\n```\n\n",
+        "cleaned_response": "Random random = new Random();",
+        "validated_fix": "Random random = new Random();",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 32,
+      "rule": "java:S4973",
+      "file": "src/main/java/org/owasp/webgoat/lessons/csrf/ForgedReviews.java",
+      "line": 96,
+      "message": "Strings and Boxed types should be compared using \"equals()\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:02:06.525095",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S4973\nMESSAGE: Strings and Boxed types should be compared using \"equals()\".\n\nCONTEXT (showing surrounding code):\n```java\n    // short-circuit\n    if (validateReq == null || !validateReq.equals(weakAntiCSRF)) {\n      return failed(this).feedback(\"csrf-you-forgot-something\").build();\n    }\n    // we have the spoofed files\n    if (referer != \"NULL\" && refererArr[2].equals(host)) {\n      return failed(this).feedback(\"csrf-same-host\").build();\n    } else {\n      return success(this)\n          .feedback(\"csrf-review.success\")\n          .build(); // feedback(\"xss-stored-comment-failure\")\n```\n\nBUGGY SECTION (lines 96-96):\n```java\n    if (referer != \"NULL\" && refererArr[2].equals(host)) {\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 96-96)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "    if (referer != \"NULL\" && refererArr[2].equals(host)) {",
+        "context": "    // short-circuit\n    if (validateReq == null || !validateReq.equals(weakAntiCSRF)) {\n      return failed(this).feedback(\"csrf-you-forgot-something\").build();\n    }\n    // we have the spoofed files\n    if (referer != \"NULL\" && refererArr[2].equals(host)) {\n      return failed(this).feedback(\"csrf-same-host\").build();\n    } else {\n      return success(this)\n          .feedback(\"csrf-review.success\")\n          .build(); // feedback(\"xss-stored-comment-failure\")",
+        "raw_response": "```java\n    if (referer != null && refererArr[2].equals(host)) {\n```\n\n",
+        "cleaned_response": "if (referer != null && refererArr[2].equals(host)) {",
+        "validated_fix": "if (referer != null && refererArr[2].equals(host)) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 33,
+      "rule": "java:S2119",
+      "file": "src/main/java/org/owasp/webgoat/lessons/challenges/challenge7/PasswordResetLink.java",
+      "line": 15,
+      "message": "Save and re-use this \"Random\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:02:11.408074",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2119\nMESSAGE: Save and re-use this \"Random\".\n\nCONTEXT (showing surrounding code):\n```java\n * WARNING: DO NOT CHANGE FILE WITHOUT CHANGING .git contents\n */\npublic class PasswordResetLink {\n\n  public String createPasswordReset(String username, String key) {\n    Random random = new Random();\n    if (username.equalsIgnoreCase(\"admin\")) {\n      // Admin has a fix reset link\n      random.setSeed(key.length());\n    }\n    return scramble(random, scramble(random, scramble(random, MD5.getHashString(username))));\n```\n\nBUGGY SECTION (lines 15-15):\n```java\n    Random random = new Random();\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 15-15)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "    Random random = new Random();",
+        "context": " * WARNING: DO NOT CHANGE FILE WITHOUT CHANGING .git contents\n */\npublic class PasswordResetLink {\n\n  public String createPasswordReset(String username, String key) {\n    Random random = new Random();\n    if (username.equalsIgnoreCase(\"admin\")) {\n      // Admin has a fix reset link\n      random.setSeed(key.length());\n    }\n    return scramble(random, scramble(random, scramble(random, MD5.getHashString(username))));",
+        "raw_response": "```java\n    Random random = new Random();\n```\n\n",
+        "cleaned_response": "Random random = new Random();",
+        "validated_fix": "Random random = new Random();",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    },
+    {
+      "index": 34,
+      "rule": "java:S899",
+      "file": "src/main/java/org/owasp/webgoat/webwolf/FileServer.java",
+      "line": 98,
+      "message": "Do something with the \"boolean\" value returned by \"delete\".",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:02:15.439825",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S899\nMESSAGE: Do something with the \"boolean\" value returned by \"delete\".\n\nCONTEXT (showing surrounding code):\n```java\n    modelAndView.setViewName(\"files\");\n    File changeIndicatorFile = new File(destinationDir, username + \"_changed\");\n    if (changeIndicatorFile.exists()) {\n      modelAndView.addObject(\"uploadSuccess\", request.getParameter(\"uploadSuccess\"));\n    }\n    changeIndicatorFile.delete();\n\n    record UploadedFile(String name, String size, String link, String creationTime) {}\n\n    var uploadedFiles = new ArrayList<UploadedFile>();\n    File[] files = destinationDir.listFiles(File::isFile);\n```\n\nBUGGY SECTION (lines 98-98):\n```java\n    changeIndicatorFile.delete();\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 98-98)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "    changeIndicatorFile.delete();",
+        "context": "    modelAndView.setViewName(\"files\");\n    File changeIndicatorFile = new File(destinationDir, username + \"_changed\");\n    if (changeIndicatorFile.exists()) {\n      modelAndView.addObject(\"uploadSuccess\", request.getParameter(\"uploadSuccess\"));\n    }\n    changeIndicatorFile.delete();\n\n    record UploadedFile(String name, String size, String link, String creationTime) {}\n\n    var uploadedFiles = new ArrayList<UploadedFile>();\n    File[] files = destinationDir.listFiles(File::isFile);",
+        "raw_response": "```java\n    boolean isDeleted = changeIndicatorFile.delete();\n    if (!isDeleted) {\n        // Handle the case where the file could not be deleted\n        System.err.println(\"Failed to delete file: \" + changeIndicatorFile.getAbsolutePath());\n    }\n```\n\n",
+        "cleaned_response": "boolean isDeleted = changeIndicatorFile.delete();\n    if (!isDeleted) {\n        // Handle the case where the file could not be deleted\n        System.err.println(\"Failed to delete file: \" + changeIndicatorFile.getAbsolutePath());\n    }",
+        "validated_fix": "boolean isDeleted = changeIndicatorFile.delete();\n    if (!isDeleted) {\n        // Handle the case where the file could not be deleted\n        System.err.println(\"Failed to delete file: \" + changeIndicatorFile.getAbsolutePath());\n    }",
+        "validation_status": "unvalidated",
+        "applied": true
+      }
+    },
+    {
+      "index": 35,
+      "rule": "java:S2095",
+      "file": "src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionChallenge.java",
+      "line": 56,
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "status": "fixed",
+      "timestamp": "2026-01-22T00:02:21.626996",
+      "slm_interaction": {
+        "prompt": "You are a Java code fixer. Fix ONLY the buggy section and return it.\n\nBUG: java:S2095\nMESSAGE: Use try-with-resources or close this \"Statement\" in a \"finally\" clause.\n\nCONTEXT (showing surrounding code):\n```java\n    if (attackResult == null) {\n\n      try (Connection connection = dataSource.getConnection()) {\n        String checkUserQuery =\n            \"select userid from sql_challenge_users where userid = '\" + username + \"'\";\n        Statement statement = connection.createStatement();\n        ResultSet resultSet = statement.executeQuery(checkUserQuery);\n\n        if (resultSet.next()) {\n          attackResult = failed(this).feedback(\"user.exists\").feedbackArgs(username).build();\n        } else {\n```\n\nBUGGY SECTION (lines 56-56):\n```java\n        Statement statement = connection.createStatement();\n```\n\nTASK:\n1. Fix ONLY the buggy section above (lines 56-56)\n2. Return the COMPLETE FIXED version of those exact lines\n3. Do NOT return the entire context\n4. Do NOT add explanations\n5. Return ONLY valid Java code\n6. Do NOT use markdown code blocks\n\nReturn the fixed section now:",
+        "buggy_code": "        Statement statement = connection.createStatement();",
+        "context": "    if (attackResult == null) {\n\n      try (Connection connection = dataSource.getConnection()) {\n        String checkUserQuery =\n            \"select userid from sql_challenge_users where userid = '\" + username + \"'\";\n        Statement statement = connection.createStatement();\n        ResultSet resultSet = statement.executeQuery(checkUserQuery);\n\n        if (resultSet.next()) {\n          attackResult = failed(this).feedback(\"user.exists\").feedbackArgs(username).build();\n        } else {",
+        "raw_response": "```java\n        try (Statement statement = connection.createStatement()) {\n```\n\n",
+        "cleaned_response": "try (Statement statement = connection.createStatement()) {",
+        "validated_fix": "try (Statement statement = connection.createStatement()) {",
+        "validation_status": "perfect",
+        "applied": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,1303 @@
+{
+  "timestamp": "2026-01-22T00:17:32.672684",
+  "project_key": "Webgoat",
+  "summary": {
+    "total_issues": 35,
+    "bugs": 35,
+    "vulnerabilities": 0,
+    "code_smells": 0
+  },
+  "measures": [
+    {
+      "metric": "code_smells",
+      "value": "505",
+      "bestValue": false
+    },
+    {
+      "metric": "duplicated_lines_density",
+      "value": "1.6",
+      "bestValue": false
+    },
+    {
+      "metric": "coverage",
+      "value": "0.0",
+      "bestValue": false
+    },
+    {
+      "metric": "vulnerabilities",
+      "value": "8",
+      "bestValue": false
+    },
+    {
+      "metric": "bugs",
+      "value": "35",
+      "bestValue": false
+    }
+  ],
+  "issues": [
+    {
+      "key": "AZvcoql4EbSzyy1FvEdI",
+      "rule": "java:S2175",
+      "severity": "MAJOR",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/xxe/CommentsCache.java",
+      "project": "Webgoat",
+      "line": 91,
+      "hash": "19a160a3758c88e0d84f9c0741876bec",
+      "textRange": {
+        "startLine": 91,
+        "endLine": 91,
+        "startOffset": 34,
+        "endOffset": 46
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "A \"Map<WebGoatUser, Comments>\" cannot contain a \"String\" in a \"WebGoatUser\" type.",
+      "effort": "15min",
+      "debt": "15min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert"
+      ],
+      "creationDate": "2024-10-26T08:54:21+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqkqEbSzyy1FvEbt",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson9.java",
+      "project": "Webgoat",
+      "line": 93,
+      "hash": "19055d29ee8e473a082245d08086501c",
+      "textRange": {
+        "startLine": 93,
+        "endLine": 93,
+        "startOffset": 26,
+        "endOffset": 93
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "46624375+francoiscapon@users.noreply.github.com",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2024-06-01T08:50:38+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqkqEbSzyy1FvEbr",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson9.java",
+      "project": "Webgoat",
+      "line": 116,
+      "hash": "19055d29ee8e473a082245d08086501c",
+      "textRange": {
+        "startLine": 116,
+        "endLine": 116,
+        "startOffset": 26,
+        "endOffset": 93
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "46624375+francoiscapon@users.noreply.github.com",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2024-06-01T08:50:38+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqn-EbSzyy1FvEgI",
+      "rule": "java:S2259",
+      "severity": "MAJOR",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/server/StartWebGoat.java",
+      "project": "Webgoat",
+      "line": 44,
+      "hash": "c3c9372a598d7030e3bdbda5529a8f8b",
+      "textRange": {
+        "startLine": 44,
+        "endLine": 44,
+        "startOffset": 21,
+        "endOffset": 32
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "Webgoat:src/main/java/org/owasp/webgoat/server/StartWebGoat.java",
+              "textRange": {
+                "startLine": 44,
+                "endLine": 44,
+                "startOffset": 21,
+                "endOffset": 32
+              },
+              "msg": "'url' is dereferenced.",
+              "msgFormattings": []
+            },
+            {
+              "component": "Webgoat:src/main/java/org/owasp/webgoat/server/StartWebGoat.java",
+              "textRange": {
+                "startLine": 39,
+                "endLine": 39,
+                "startOffset": 4,
+                "endOffset": 73
+              },
+              "msg": "Implies 'url' can be null.",
+              "msgFormattings": []
+            },
+            {
+              "component": "Webgoat:src/main/java/org/owasp/webgoat/server/StartWebGoat.java",
+              "textRange": {
+                "startLine": 39,
+                "endLine": 39,
+                "startOffset": 14,
+                "endOffset": 72
+              },
+              "msg": "'getProperty()' can return null.",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "A \"NullPointerException\" could be thrown; \"url\" is nullable here.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe"
+      ],
+      "creationDate": "2023-12-04T06:59:29+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqmGEbSzyy1FvEdW",
+      "rule": "java:S2119",
+      "severity": "CRITICAL",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/ImageServlet.java",
+      "project": "Webgoat",
+      "line": 21,
+      "hash": "4900435d7b66393c08f8724f71ef3603",
+      "textRange": {
+        "startLine": 21,
+        "endLine": 21,
+        "startOffset": 40,
+        "endOffset": 46
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Save and re-use this \"Random\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "owasp-a6"
+      ],
+      "creationDate": "2023-02-22T10:01:34+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqmEEbSzyy1FvEdT",
+      "rule": "java:S2583",
+      "severity": "MAJOR",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+      "project": "Webgoat",
+      "line": 39,
+      "hash": "44dec46b6659957c4c31afa9c1787f31",
+      "textRange": {
+        "startLine": 39,
+        "endLine": 39,
+        "startOffset": 15,
+        "endOffset": 30
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+              "textRange": {
+                "startLine": 39,
+                "endLine": 39,
+                "startOffset": 15,
+                "endOffset": 30
+              },
+              "msg": "Expression is always false.",
+              "msgFormattings": []
+            },
+            {
+              "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+              "textRange": {
+                "startLine": 34,
+                "endLine": 36,
+                "startOffset": 15,
+                "endOffset": 33
+              },
+              "msg": "'equals()' can return not null.",
+              "msgFormattings": []
+            },
+            {
+              "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+              "textRange": {
+                "startLine": 34,
+                "endLine": 36,
+                "startOffset": 15,
+                "endOffset": 33
+              },
+              "msg": "Implies 'replace' is not null.",
+              "msgFormattings": []
+            },
+            {
+              "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+              "textRange": {
+                "startLine": 36,
+                "endLine": 36,
+                "startOffset": 24,
+                "endOffset": 32
+              },
+              "msg": "Implies 'password' is not null.",
+              "msgFormattings": []
+            }
+          ]
+        },
+        {
+          "locations": [
+            {
+              "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+              "textRange": {
+                "startLine": 39,
+                "endLine": 39,
+                "startOffset": 15,
+                "endOffset": 30
+              },
+              "msg": "Expression is always false.",
+              "msgFormattings": []
+            },
+            {
+              "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge1/Assignment1.java",
+              "textRange": {
+                "startLine": 32,
+                "endLine": 36,
+                "startOffset": 4,
+                "endOffset": 34
+              },
+              "msg": "Implies 'passwordCorrect' is false.",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "Change this condition so that it does not always evaluate to \"false\"",
+      "effort": "15min",
+      "debt": "15min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "pitfall",
+        "suspicious",
+        "unused"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqmBEbSzyy1FvEdQ",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge5/Assignment5.java",
+      "project": "Webgoat",
+      "line": 44,
+      "hash": "b8c256562753ca687938050f1503f83d",
+      "textRange": {
+        "startLine": 44,
+        "endLine": 49,
+        "startOffset": 10,
+        "endOffset": 24
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqjHEbSzyy1FvEaX",
+      "rule": "java:S2119",
+      "severity": "CRITICAL",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/cryptography/EncodingAssignment.java",
+      "project": "Webgoat",
+      "line": 37,
+      "hash": "98ba4a03eed11a131c64a31f79d34dcd",
+      "textRange": {
+        "startLine": 37,
+        "endLine": 37,
+        "startOffset": 40,
+        "endOffset": 46
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Save and re-use this \"Random\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "owasp-a6"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqleEbSzyy1FvEcu",
+      "rule": "java:S2119",
+      "severity": "CRITICAL",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/jwt/JWTSecretKeyEndpoint.java",
+      "project": "Webgoat",
+      "line": 38,
+      "hash": "f634d99742be1b0a0bfc5394ce072e27",
+      "textRange": {
+        "startLine": 38,
+        "endLine": 38,
+        "startOffset": 42,
+        "endOffset": 48
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Save and re-use this \"Random\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "owasp-a6"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqlUEbSzyy1FvEcX",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/jwt/claimmisuse/JWTHeaderKIDEndpoint.java",
+      "project": "Webgoat",
+      "line": 73,
+      "hash": "4717d53ebfdfea8477f780ec66151dcb",
+      "textRange": {
+        "startLine": 73,
+        "endLine": 74,
+        "startOffset": 30,
+        "endOffset": 52
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqklEbSzyy1FvEbi",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionChallenge.java",
+      "project": "Webgoat",
+      "line": 63,
+      "hash": "d68b35cfb6712bb82079f2556141e548",
+      "textRange": {
+        "startLine": 63,
+        "endLine": 63,
+        "startOffset": 14,
+        "endOffset": 93
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqkhEbSzyy1FvEba",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionChallengeLogin.java",
+      "project": "Webgoat",
+      "line": 34,
+      "hash": "b8c256562753ca687938050f1503f83d",
+      "textRange": {
+        "startLine": 34,
+        "endLine": 35,
+        "startOffset": 10,
+        "endOffset": 91
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqkdEbSzyy1FvEbU",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionLesson6b.java",
+      "project": "Webgoat",
+      "line": 47,
+      "hash": "d8c33b87a8aa308c1e9ca8bd55381ed8",
+      "textRange": {
+        "startLine": 47,
+        "endLine": 48,
+        "startOffset": 12,
+        "endOffset": 78
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqk-EbSzyy1FvEcH",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java",
+      "project": "Webgoat",
+      "line": 54,
+      "hash": "d8c33b87a8aa308c1e9ca8bd55381ed8",
+      "textRange": {
+        "startLine": 54,
+        "endLine": 55,
+        "startOffset": 12,
+        "endOffset": 78
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqk-EbSzyy1FvEcG",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson10.java",
+      "project": "Webgoat",
+      "line": 99,
+      "hash": "c584f5c8e54fe7d76b151d192cea557a",
+      "textRange": {
+        "startLine": 99,
+        "endLine": 99,
+        "startOffset": 10,
+        "endOffset": 99
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqlDEbSzyy1FvEcM",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson3.java",
+      "project": "Webgoat",
+      "line": 46,
+      "hash": "5f9024a8d5bfd8a70e0069c60989ef8e",
+      "textRange": {
+        "startLine": 46,
+        "endLine": 46,
+        "startOffset": 12,
+        "endOffset": 81
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqlAEbSzyy1FvEcK",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson5.java",
+      "project": "Webgoat",
+      "line": 82,
+      "hash": "b8c256562753ca687938050f1503f83d",
+      "textRange": {
+        "startLine": 82,
+        "endLine": 84,
+        "startOffset": 10,
+        "endOffset": 25
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqk4EbSzyy1FvEb_",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson5b.java",
+      "project": "Webgoat",
+      "line": 48,
+      "hash": "b8c256562753ca687938050f1503f83d",
+      "textRange": {
+        "startLine": 48,
+        "endLine": 49,
+        "startOffset": 10,
+        "endOffset": 89
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"PreparedStatement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqk2EbSzyy1FvEb1",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson8.java",
+      "project": "Webgoat",
+      "line": 59,
+      "hash": "d8c33b87a8aa308c1e9ca8bd55381ed8",
+      "textRange": {
+        "startLine": 59,
+        "endLine": 60,
+        "startOffset": 12,
+        "endOffset": 78
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2023-01-04T07:07:23+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqnSEbSzyy1FvEfZ",
+      "rule": "java:S2119",
+      "severity": "CRITICAL",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/hijacksession/cas/HijackSessionAuthenticationProvider.java",
+      "project": "Webgoat",
+      "line": 25,
+      "hash": "1ba805b19a22d586ae5f7cc667b97705",
+      "textRange": {
+        "startLine": 25,
+        "endLine": 25,
+        "startOffset": 31,
+        "endOffset": 37
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Save and re-use this \"Random\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "angel@olleb.com",
+      "tags": [
+        "owasp-a6"
+      ],
+      "creationDate": "2021-11-19T12:07:49+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqm1EbSzyy1FvEfE",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileZipSlip.java",
+      "project": "Webgoat",
+      "line": 75,
+      "hash": "644d5f6ff47b2e8400686de701653c75",
+      "textRange": {
+        "startLine": 75,
+        "endLine": 75,
+        "startOffset": 20,
+        "endOffset": 57
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"ZipFile\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2021-09-23T14:09:28+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqm1EbSzyy1FvEfD",
+      "rule": "java:S2259",
+      "severity": "MAJOR",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileZipSlip.java",
+      "project": "Webgoat",
+      "line": 58,
+      "hash": "cdabd87c8ea59d99c4a8e73c1b01509a",
+      "textRange": {
+        "startLine": 58,
+        "endLine": 58,
+        "startOffset": 9,
+        "endOffset": 47
+      },
+      "flows": [
+        {
+          "locations": [
+            {
+              "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileZipSlip.java",
+              "textRange": {
+                "startLine": 58,
+                "endLine": 58,
+                "startOffset": 9,
+                "endOffset": 47
+              },
+              "msg": "Result of 'getOriginalFilename()' is dereferenced.",
+              "msgFormattings": []
+            },
+            {
+              "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileZipSlip.java",
+              "textRange": {
+                "startLine": 58,
+                "endLine": 58,
+                "startOffset": 9,
+                "endOffset": 35
+              },
+              "msg": "'getOriginalFilename()' can return null.",
+              "msgFormattings": []
+            }
+          ]
+        }
+      ],
+      "status": "OPEN",
+      "message": "A \"NullPointerException\" could be thrown; \"getOriginalFilename()\" can return null.",
+      "effort": "10min",
+      "debt": "10min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe"
+      ],
+      "creationDate": "2021-05-23T19:18:56+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqm7EbSzyy1FvEfL",
+      "rule": "java:S899",
+      "severity": "MINOR",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/pathtraversal/ProfileUploadBase.java",
+      "project": "Webgoat",
+      "line": 52,
+      "hash": "8861a09254c56a57d117c5c2e42a7068",
+      "textRange": {
+        "startLine": 52,
+        "endLine": 52,
+        "startOffset": 6,
+        "endOffset": 35
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Do something with the \"boolean\" value returned by \"createNewFile\".",
+      "effort": "15min",
+      "debt": "15min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "error-handling"
+      ],
+      "creationDate": "2020-03-10T07:03:48+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqjKEbSzyy1FvEae",
+      "rule": "java:S2119",
+      "severity": "CRITICAL",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/cryptography/HashingAssignment.java",
+      "project": "Webgoat",
+      "line": 37,
+      "hash": "fed392fd7d00d84b18c4c3be25234dc4",
+      "textRange": {
+        "startLine": 37,
+        "endLine": 37,
+        "startOffset": 34,
+        "endOffset": 40
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Save and re-use this \"Random\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "rene@zubcevic.com",
+      "tags": [
+        "owasp-a6"
+      ],
+      "creationDate": "2019-11-23T20:52:14+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqjKEbSzyy1FvEah",
+      "rule": "java:S2119",
+      "severity": "CRITICAL",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/cryptography/HashingAssignment.java",
+      "project": "Webgoat",
+      "line": 55,
+      "hash": "fed392fd7d00d84b18c4c3be25234dc4",
+      "textRange": {
+        "startLine": 55,
+        "endLine": 55,
+        "startOffset": 34,
+        "endOffset": 40
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Save and re-use this \"Random\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "rene@zubcevic.com",
+      "tags": [
+        "owasp-a6"
+      ],
+      "creationDate": "2019-11-23T20:52:14+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqkoEbSzyy1FvEbo",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson2.java",
+      "project": "Webgoat",
+      "line": 48,
+      "hash": "bd946ebf97c57467eb5b410e6bbbd0ae",
+      "textRange": {
+        "startLine": 48,
+        "endLine": 48,
+        "startOffset": 28,
+        "endOffset": 97
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2019-10-30T07:28:14+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqk2EbSzyy1FvEb2",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson8.java",
+      "project": "Webgoat",
+      "line": 141,
+      "hash": "19055d29ee8e473a082245d08086501c",
+      "textRange": {
+        "startLine": 141,
+        "endLine": 141,
+        "startOffset": 28,
+        "endOffset": 95
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2019-10-30T07:28:14+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqkqEbSzyy1FvEbs",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/introduction/SqlInjectionLesson9.java",
+      "project": "Webgoat",
+      "line": 63,
+      "hash": "19055d29ee8e473a082245d08086501c",
+      "textRange": {
+        "startLine": 63,
+        "endLine": 63,
+        "startOffset": 28,
+        "endOffset": 95
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2019-10-30T07:28:14+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqnaEbSzyy1FvEfl",
+      "rule": "java:S2119",
+      "severity": "CRITICAL",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/csrf/CSRFGetFlag.java",
+      "project": "Webgoat",
+      "line": 45,
+      "hash": "7a9e6ba0d8f1aa375d2562e991e4ba99",
+      "textRange": {
+        "startLine": 45,
+        "endLine": 45,
+        "startOffset": 28,
+        "endOffset": 34
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Save and re-use this \"Random\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "owasp-a6"
+      ],
+      "creationDate": "2018-05-27T18:37:44+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqnaEbSzyy1FvEfj",
+      "rule": "java:S2119",
+      "severity": "CRITICAL",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/csrf/CSRFGetFlag.java",
+      "project": "Webgoat",
+      "line": 39,
+      "hash": "7a9e6ba0d8f1aa375d2562e991e4ba99",
+      "textRange": {
+        "startLine": 39,
+        "endLine": 39,
+        "startOffset": 28,
+        "endOffset": 34
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Save and re-use this \"Random\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "jason.white@owasp.org",
+      "tags": [
+        "owasp-a6"
+      ],
+      "creationDate": "2017-10-13T00:17:48+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqnaEbSzyy1FvEfn",
+      "rule": "java:S2119",
+      "severity": "CRITICAL",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/csrf/CSRFGetFlag.java",
+      "project": "Webgoat",
+      "line": 56,
+      "hash": "7a9e6ba0d8f1aa375d2562e991e4ba99",
+      "textRange": {
+        "startLine": 56,
+        "endLine": 56,
+        "startOffset": 26,
+        "endOffset": 32
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Save and re-use this \"Random\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "jason.white@owasp.org",
+      "tags": [
+        "owasp-a6"
+      ],
+      "creationDate": "2017-10-13T00:17:48+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqnYEbSzyy1FvEfd",
+      "rule": "java:S4973",
+      "severity": "MAJOR",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/csrf/ForgedReviews.java",
+      "project": "Webgoat",
+      "line": 96,
+      "hash": "80759d0df5fda0aba65ec0629946695b",
+      "textRange": {
+        "startLine": 96,
+        "endLine": 96,
+        "startOffset": 16,
+        "endOffset": 18
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Strings and Boxed types should be compared using \"equals()\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "jason.white@owasp.org",
+      "tags": [
+        "cert",
+        "cwe"
+      ],
+      "creationDate": "2017-10-13T00:17:48+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": true,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqmTEbSzyy1FvEeq",
+      "rule": "java:S2119",
+      "severity": "CRITICAL",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/challenges/challenge7/PasswordResetLink.java",
+      "project": "Webgoat",
+      "line": 15,
+      "hash": "7a9e6ba0d8f1aa375d2562e991e4ba99",
+      "textRange": {
+        "startLine": 15,
+        "endLine": 15,
+        "startOffset": 24,
+        "endOffset": 30
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Save and re-use this \"Random\".",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "owasp-a6"
+      ],
+      "creationDate": "2017-09-12T21:12:10+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqn2EbSzyy1FvEf7",
+      "rule": "java:S899",
+      "severity": "MINOR",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/webwolf/FileServer.java",
+      "project": "Webgoat",
+      "line": 98,
+      "hash": "a6f47f48d1c61eb5d61dd897f6a485a7",
+      "textRange": {
+        "startLine": 98,
+        "endLine": 98,
+        "startOffset": 4,
+        "endOffset": 33
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Do something with the \"boolean\" value returned by \"delete\".",
+      "effort": "15min",
+      "debt": "15min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "error-handling"
+      ],
+      "creationDate": "2017-09-12T21:12:10+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    },
+    {
+      "key": "AZvcoqklEbSzyy1FvEbh",
+      "rule": "java:S2095",
+      "severity": "BLOCKER",
+      "component": "Webgoat:src/main/java/org/owasp/webgoat/lessons/sqlinjection/advanced/SqlInjectionChallenge.java",
+      "project": "Webgoat",
+      "line": 56,
+      "hash": "603877b5b048d26c115200c44a6416f2",
+      "textRange": {
+        "startLine": 56,
+        "endLine": 56,
+        "startOffset": 30,
+        "endOffset": 58
+      },
+      "flows": [],
+      "status": "OPEN",
+      "message": "Use try-with-resources or close this \"Statement\" in a \"finally\" clause.",
+      "effort": "5min",
+      "debt": "5min",
+      "author": "nanne.baars@owasp.org",
+      "tags": [
+        "cert",
+        "cwe",
+        "denial-of-service",
+        "leak"
+      ],
+      "creationDate": "2017-06-15T17:08:19+0000",
+      "updateDate": "2026-01-20T18:19:54+0000",
+      "type": "BUG",
+      "scope": "MAIN",
+      "quickFixAvailable": false,
+      "messageFormattings": []
+    }
+  ],
+  "rules_summary": {
+    "java:S2175": 1,
+    "java:S2095": 18,
+    "java:S2259": 2,
+    "java:S2119": 10,
+    "java:S2583": 1,
+    "java:S899": 2,
+    "java:S4973": 1
+  }
+}

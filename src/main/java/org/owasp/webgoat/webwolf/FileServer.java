@@ -95,7 +95,11 @@ public class FileServer {
     if (changeIndicatorFile.exists()) {
       modelAndView.addObject("uploadSuccess", request.getParameter("uploadSuccess"));
     }
-    changeIndicatorFile.delete();
+boolean isDeleted = changeIndicatorFile.delete();
+    if (!isDeleted) {
+        // Handle the case where the file could not be deleted
+        System.err.println("Failed to delete file: " + changeIndicatorFile.getAbsolutePath());
+    }
 
     record UploadedFile(String name, String size, String link, String creationTime) {}
 

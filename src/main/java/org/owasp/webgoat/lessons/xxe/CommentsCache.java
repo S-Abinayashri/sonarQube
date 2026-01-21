@@ -88,7 +88,7 @@ public class CommentsCache {
     if (visibleForAllUsers) {
       comments.add(comment);
     } else {
-      var comments = userComments.getOrDefault(user.getUsername(), new Comments());
+var comments = userComments.getOrDefault(user, new Comments());
       comments.add(comment);
       userComments.put(user, comments);
     }

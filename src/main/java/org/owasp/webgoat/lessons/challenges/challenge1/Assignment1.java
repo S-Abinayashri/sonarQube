@@ -36,7 +36,7 @@ public class Assignment1 implements AssignmentEndpoint {
                 .equals(password);
     if (passwordCorrect && ipAddressKnown) {
       return success(this).feedback("challenge.solved").feedbackArgs(flags.getFlag(1)).build();
-    } else if (passwordCorrect) {
+} else if (passwordCorrect && !ipAddressKnown) {
       return failed(this).feedback("ip.address.unknown").build();
     }
     return failed(this).build();

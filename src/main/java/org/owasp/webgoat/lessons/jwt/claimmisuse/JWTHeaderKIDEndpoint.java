@@ -70,8 +70,7 @@ public class JWTHeaderKIDEndpoint implements AssignmentEndpoint {
                         final String kid = (String) header.get("kid");
                         try (var connection = dataSource.getConnection()) {
                           ResultSet rs =
-                              connection
-                                  .createStatement()
+try (var statement = connection.createStatement()) {
                                   .executeQuery(
                                       "SELECT key FROM jwt_keys WHERE id = '" + kid + "'");
                           while (rs.next()) {

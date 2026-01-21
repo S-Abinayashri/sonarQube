@@ -41,6 +41,6 @@ public class StartWebGoat {
         webGoatContext.getEnvironment().getProperty("server.ssl.enabled", Boolean.class);
     log.warn(
         "Please browse to " + "{} to start using WebGoat...",
-        sslEnabled ? url.replace("http", "https") : url);
+sslEnabled ? (url != null ? url.replace("http", "https") : url) : (url != null ? url : "")
   }
 }
